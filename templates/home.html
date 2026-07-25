@@ -8,35 +8,35 @@
 <div class="navigation">
     <ul>
         <li>
-            <a href="{{ url_for('routes.dashboard') }}">
+            <a href="{{ url_for('controleur.routes.dashboard') }}">
                 <span class="icon">🏠</span>
                 <span class="title">Dashboard</span>
             </a>
         </li>
 
         <li>
-            <a href="{{ url_for('routes.client') }}">
+            <a href="{{ url_for('controleur.routes.client') }}">
                 <span class="icon">👥</span>
                 <span class="title">Clients</span>
             </a>
         </li>
 
         <li>
-            <a href="{{ url_for('routes.article') }}">
+            <a href="{{ url_for('contoleur.routes.article') }}">
                 <span class="icon">📚</span>
                 <span class="title">Articles</span>
             </a>
         </li>
 
         <li>
-            <a href="{{ url_for('routes.credit') }}">
+            <a href="{{ url_for('controleur.routes.credit') }}">
                 <span class="icon">💰</span>
                 <span class="title">Crédits</span>
             </a>
         </li>
 
         <li>
-            <a href="{{ url_for('routes.detail_credit') }}">
+            <a href="{{ url_for('controleur.routes.detail_credit') }}">
                 <span class="icon">📄</span>
                 <span class="title">Détails crédits</span>
             </a>
@@ -59,8 +59,8 @@
 
 <!-- TOP ACTIONS -->
 <div class="top-actions">
-    <a href="{{ url_for('routes.credit') }}">💰 Voir les crédits</a>
-    <a href="{{ url_for('routes.detail_credit') }}">📄 Voir les détails crédits</a>
+    <a href="{{ url_for('controleur.routes.credit') }}">💰 Voir les crédits</a>
+    <a href="{{ url_for('controleur.routes.detail_credit') }}">📄 Voir les détails crédits</a>
 </div>
 
 <!-- KPI -->
@@ -92,33 +92,33 @@
     <!-- CLIENT -->
     <div class="card">
         <h2>👥 Clients</h2>
-        <a href="{{ url_for('routes.addclient') }}">Créer</a>
-        <a href="{{ url_for('routes.client') }}">Liste</a>
-        <a href="{{ url_for('routes.modifclientAffiche') }}">Modifier</a>
-        <a href="{{ url_for('routes.supprimclientAffiche') }}">Supprimer</a>
+        <a href="{{ url_for('controleur.routes.addclient') }}">Créer</a>
+        <a href="{{ url_for('controleur.routes.client') }}">Liste</a>
+        <a href="{{ url_for('controleur.routes.modifclientAffiche') }}">Modifier</a>
+        <a href="{{ url_for('controleur.routes.supprimclientAffiche') }}">Supprimer</a>
     </div>
 
     <!-- ARTICLE -->
     <div class="card">
         <h2>📚 Articles</h2>
-        <a href="{{ url_for('routes.addarticle') }}">Créer</a>
-        <a href="{{ url_for('routes.article') }}">Liste</a>
-        <a href="{{ url_for('routes.modifarticleAffiche') }}">Modifier</a>
-        <a href="{{ url_for('routes.supprimarticleAffiche') }}">Supprimer</a>
+        <a href="{{ url_for('controleur.routes.addarticle') }}">Créer</a>
+        <a href="{{ url_for('controleur.routes.article') }}">Liste</a>
+        <a href="{{ url_for('controleur.routes.modifarticleAffiche') }}">Modifier</a>
+        <a href="{{ url_for('controleur.routes.supprimarticleAffiche') }}">Supprimer</a>
     </div>
 
     <!-- CREDIT -->
     <div class="card">
         <h2>💰 Crédits</h2>
-        <a href="{{ url_for('routes.addcredit') }}">Créer</a>
-        <a href="{{ url_for('routes.credit') }}">Liste</a>
+        <a href="{{ url_for('controleur.routes.addcredit') }}">Créer</a>
+        <a href="{{ url_for('controleur.routes.credit') }}">Liste</a>
     </div>
 
     <!-- DETAIL CREDIT -->
     <div class="card">
         <h2>📄 Détails crédits</h2>
-        <a href="{{ url_for('routes.adddetail_credit') }}">Créer</a>
-        <a href="{{ url_for('routes.detail_credit') }}">Liste</a>
+        <a href="{{ url_for('controleur.routes.adddetail_credit') }}">Créer</a>
+        <a href="{{ url_for('controleur.routes.detail_credit') }}">Liste</a>
     </div>
 
 </div>

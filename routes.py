@@ -497,6 +497,8 @@ def detail_vente(id):
 @routes.route('/suprimvente/<int:id>')
 @login_required
 def supprimvente(id):
+
+    
     vente = Vente.query.get_or_404(id)
 
     # 🔥 supprimer lignes
