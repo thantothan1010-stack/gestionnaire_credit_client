@@ -1,16 +1,13 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
+from ..modeles import Utilisateur
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from werkzeug.security import generate_password_hash
+from flask_login import login_required
 
-routes = Blueprint("routes",__name__)
+
 # ================= UTILISATEUR =================
-
-@routes.route.route('/addutilisateur', methods=['GET','POST'])
-#@login_required
+@routes.route('/addutilisateur', methods=['GET', 'POST'])
 def addutilisateur():
     if request.method == 'POST':
         nom_user = request.form.get('nom_user')
@@ -27,7 +24,6 @@ def addutilisateur():
         elif len(role) < 2:
             flash("role invalide", "error")
         else:
-            # HASHAGE ICI ✅
             mot_de_passe_hash = generate_password_hash(mot_de_passe)
 
             new_utilisateur = Utilisateur(
@@ -45,22 +41,21 @@ def addutilisateur():
     return render_template("addutilisateur.html")
 
 
-@routes.route.route('/utilisateur')
+@routes.route('/utilisateur')
 @login_required
 def utilisateur():
     utilisateurs = Utilisateur.query.all()
     return render_template("utilisateur.html", utilisateurs=utilisateurs)
 
 
-@routes.route.route('/modifutilisateurAffichage')
+@routes.route('/modifutilisateurAffichage')
 @login_required
 def modifutilisateurAffiche():
     utilisateurs = Utilisateur.query.all()
     return render_template("modifutilisateurAffiche.html", utilisateurs=utilisateurs)
 
 
-# CORRECTION ROUTE ❌ -> <int:id>
-@routes.route.route('/modifutilisateur/<int:id>', methods=['POST'])
+@routes.route('/modifutilisateur/<int:id>', methods=['POST'])
 @login_required
 def modifutilisateur(id):
     utilisateur = Utilisateur.query.get_or_404(id)
@@ -69,7 +64,6 @@ def modifutilisateur(id):
     utilisateur.telephone = request.form.get('telephone')
     utilisateur.role = request.form.get('role')
 
-    # HASHAGE SI MODIFIÉ ✅
     if request.form.get('mot_de_passe'):
         utilisateur.mot_de_passe = generate_password_hash(request.form.get('mot_de_passe'))
 
@@ -78,22 +72,21 @@ def modifutilisateur(id):
     return redirect(url_for('routes.modifutilisateurAffiche'))
 
 
-@routes.route.route('/modifutilisateur/<int:id>', methods=['GET'])
+@routes.route('/modifutilisateur/<int:id>', methods=['GET'])
 @login_required
 def utilisateur_update(id):
     utilisateur = Utilisateur.query.get_or_404(id)
     return render_template('modifutilisateur.html', utilisateur=utilisateur)
 
 
-@routes.route.route('/supprimutilisateurAffichage')
+@routes.route('/supprimutilisateurAffichage')
 @login_required
 def supprimutilisateurAffiche():
     utilisateurs = Utilisateur.query.all()
     return render_template("supprimutilisateurAffiche.html", utilisateurs=utilisateurs)
 
 
-# CORRECTION ROUTE ❌ -> <int:id>
-@routes.route.route('/supprimutilisateur/<int:id>')
+@routes.route('/supprimutilisateur/<int:id>')
 @login_required
 def supprimutilisateur(id):
     delete_utilisateur = Utilisateur.query.get_or_404(id)
@@ -103,7 +96,6 @@ def supprimutilisateur(id):
 
     flash("utilisateur supprimé !", "success")
     return redirect(url_for('routes.supprimutilisateurAffiche'))
-
 
 
 

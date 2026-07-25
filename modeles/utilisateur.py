@@ -1,9 +1,6 @@
 from flask_login import UserMixin
-from datetime import datetime
 from ..extensions import db
-from flask_wtf import FlaskForm
-from wtforms import StringField,SubmitField,EmailField
-from wtforms.validators import Optional,Email
+
 
 class Utilisateur(UserMixin, db.Model):
     __tablename__ = "utilisateur"

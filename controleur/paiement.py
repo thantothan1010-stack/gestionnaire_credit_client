@@ -1,15 +1,12 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
+from ..modeles import Vente, Credit, Paiement
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from flask_login import login_required
 
-routes = Blueprint("routes",__name__)
 
 # ================= VERSER UN PAIEMENT =================
-@routes.route.route('/vente/<int:id>/payer', methods=['GET', 'POST'])
+@routes.route('/vente/<int:id>/payer', methods=['GET', 'POST'])
 @login_required
 def payer_vente(id):
     vente = Vente.query.get_or_404(id)
@@ -33,11 +30,9 @@ def payer_vente(id):
             flash(f"Le montant dépasse le reste à payer ({vente.reste} FCFA)", "error")
             return redirect(url_for('routes.payer_vente', id=id))
 
-        # ✅ ENREGISTREMENT DU PAIEMENT
         paiement = Paiement(id_vente=vente.id, montant=montant)
         db.session.add(paiement)
 
-        # ✅ MISE A JOUR DE LA VENTE
         vente.montant_paye = float(vente.montant_paye) + montant
         vente.reste = float(vente.montant_total) - vente.montant_paye
 
@@ -46,7 +41,6 @@ def payer_vente(id):
         else:
             vente.statut = "precompte"
 
-        # ✅ MISE A JOUR DU CREDIT LIE + DE SES DETAILS (❗ CE QUI MANQUAIT)
         if vente.id_credit:
             credit = Credit.query.get(vente.id_credit)
             if credit:

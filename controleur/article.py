@@ -1,13 +1,12 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
+from ..modeles import Article, LigneVente, Detail_credit
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from flask_login import login_required
 
-routes = Blueprint("routes",__name__)
-@routes.route.route('/addarticle', methods=['GET','POST'])
+
+# ================= ARTICLE =================
+@routes.route('/addarticle', methods=['GET', 'POST'])
 @login_required
 def addarticle():
     if request.method == 'POST':
@@ -24,7 +23,7 @@ def addarticle():
     return render_template("addarticle.html")
 
 
-@routes.route.route('/article')
+@routes.route('/article')
 @login_required
 def article():
     articles = Article.query.all()
@@ -36,15 +35,15 @@ def article():
 
     return render_template("article.html", articles=articles, ventes_par_article=ventes_par_article)
 
-@routes.route.route('/modifarticleAffichage')
+
+@routes.route('/modifarticleAffichage')
 @login_required
 def modifarticleAffiche():
     articles = Article.query.all()
     return render_template("modifarticleAffiche.html", articles=articles)
 
 
-# ✅ correction route
-@routes.route.route('/modifarticle/<int:id>', methods=['POST'])
+@routes.route('/modifarticle/<int:id>', methods=['POST'])
 @login_required
 def modifarticle(id):
     article = Article.query.get(id)
@@ -58,23 +57,21 @@ def modifarticle(id):
     return redirect(url_for('routes.modifarticleAffiche'))
 
 
-# ✅ correction route
-@routes.route.route('/modifarticle/<int:id>', methods=['GET'])
+@routes.route('/modifarticle/<int:id>', methods=['GET'])
 @login_required
 def mise_a_jour(id):
     article = Article.query.get(id)
     return render_template('modifarticle.html', article=article)
 
 
-@routes.route.route('/supprimarticleAffichage')
+@routes.route('/supprimarticleAffichage')
 @login_required
 def supprimarticleAffiche():
     articles = Article.query.all()
     return render_template("supprimarticleAffiche.html", articles=articles)
 
 
-# ✅ correction route
-@routes.route.route('/supprimarticle/<int:id>')
+@routes.route('/supprimarticle/<int:id>')
 @login_required
 def supprimarticle(id):
     article_delete = Article.query.get_or_404(id)

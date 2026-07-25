@@ -1,13 +1,13 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
+from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Paiement
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from flask_login import login_required
+from datetime import datetime, timedelta
 
-routes = Blueprint("routes",__name__)
-@routes.route.route('/addvente', methods=['GET','POST'])
+
+# ================= AJOUT VENTE =================
+@routes.route('/addvente', methods=['GET', 'POST'])
 @login_required
 def addvente():
     if request.method == 'POST':
@@ -19,7 +19,6 @@ def addvente():
         quantites = request.form.getlist('quantite[]')
         prixs = request.form.getlist('prix_unitaire[]')
 
-        # ✅ VERIFICATION DU STOCK AVANT TOUTE CREATION
         lignes_valides = []
         for article_id, quantite, prix in zip(articles, quantites, prixs):
             if not article_id or not quantite or not prix:
@@ -42,7 +41,6 @@ def addvente():
             flash("Ajoutez au moins un article", "error")
             return redirect(url_for('routes.addvente'))
 
-        # ✅ CREATION VENTE
         vente = Vente(
             id_client=id_client,
             montant_paye=montant_paye,
@@ -67,17 +65,14 @@ def addvente():
                 montant=montant
             )
 
-            # ✅ DECREMENT DU STOCK
             article_obj.stock -= quantite
 
             total += montant
             db.session.add(ligne)
 
-        # ✅ Mise à jour vente
         vente.montant_total = total
         vente.reste = total - vente.montant_paye
 
-        # ✅ Statut automatique
         if vente.montant_paye == 0:
             vente.statut = "credit"
         elif vente.montant_paye < total:
@@ -85,7 +80,6 @@ def addvente():
         else:
             vente.statut = "complet"
 
-        # ================= CREDIT AUTO =================
         if vente.statut in ["credit", "precompte"]:
 
             credit = Credit(
@@ -121,7 +115,7 @@ def addvente():
     return render_template("addvente.html", clients=clients, articles=articles)
 
 
-@routes.route.route('/vente')
+@routes.route('/vente')
 @login_required
 def vente():
     ventes = Vente.query.order_by(Vente.id.desc()).all()
@@ -137,7 +131,6 @@ def vente():
 
 
 # ================= DETAIL VENTE =================
-
 @routes.route('/vente/<int:id>')
 @login_required
 def detail_vente(id):
@@ -147,19 +140,15 @@ def detail_vente(id):
 
 
 # ================= SUPPRESSION VENTE =================
-
-@routes.route.route('/suprimvente/<int:id>')
+@routes.route('/suprimvente/<int:id>')
 @login_required
 def supprimvente(id):
 
-    
     vente = Vente.query.get_or_404(id)
 
-    # 🔥 supprimer lignes
     for ligne in vente.lignes:
         db.session.delete(ligne)
 
-    # 🔥 supprimer crédit lié (IMPORTANT)
     if hasattr(vente, 'id_credit') and vente.id_credit:
         credit = Credit.query.get(vente.id_credit)
 
@@ -176,7 +165,7 @@ def supprimvente(id):
 
 
 # ================= ANNULATION VENTE (soft) =================
-@routes.route.route('/annulervente/<int:id>')
+@routes.route('/annulervente/<int:id>')
 @login_required
 def annulervente(id):
     vente = Vente.query.get_or_404(id)
@@ -185,18 +174,15 @@ def annulervente(id):
         flash("Cette vente est déjà annulée", "error")
         return redirect(url_for('routes.vente'))
 
-    # ✅ REMISE EN STOCK
     for ligne in vente.lignes:
         if ligne.article:
             ligne.article.stock += ligne.quantite
 
-    # ✅ ANNULATION DU CREDIT LIE (soft aussi)
     if vente.id_credit:
         credit = Credit.query.get(vente.id_credit)
         if credit:
             credit.statut = "annulee"
 
-    # ✅ PASSAGE EN STATUT ANNULEE (pas de suppression physique)
     vente.statut = "annulee"
 
     db.session.commit()

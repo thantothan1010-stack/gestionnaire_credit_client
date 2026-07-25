@@ -1,14 +1,10 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
- 
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import login_required, current_user
 
 
-routes = Blueprint("routes",__name__)
 # ================= PARAMETRES =================
 @routes.route('/parametre', methods=['GET', 'POST'])
 @login_required
@@ -23,7 +19,6 @@ def parametre():
         current_user.nom_user = nouveau_nom
         current_user.telephone = nouveau_telephone
 
-        # ✅ Changement de mot de passe seulement si rempli
         if ancien_mdp and nouveau_mdp:
             if check_password_hash(current_user.mot_de_passe, ancien_mdp):
                 current_user.mot_de_passe = generate_password_hash(nouveau_mdp)

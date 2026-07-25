@@ -1,13 +1,13 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template, request, flash, redirect, url_for
+from . import routes
+from ..modeles import Client, Vente
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from flask_login import login_required
+from sqlalchemy import func
 
-routes = Blueprint("routes",__name__)
-@routes.route.route('/addclient', methods=['GET','POST'])
+
+# ================= CLIENT =================
+@routes.route('/addclient', methods=['GET', 'POST'])
 @login_required
 def addclient():
     if request.method == 'POST':
@@ -26,7 +26,7 @@ def addclient():
     return render_template("addclient.html")
 
 
-@routes.route.route('/client')
+@routes.route('/client')
 @login_required
 def client():
     clients = Client.query.all()
@@ -41,15 +41,15 @@ def client():
 
     return render_template("client.html", clients=clients, credits_en_cours=credits_en_cours)
 
-@routes.route.route('/modifclientAffichage')
+
+@routes.route('/modifclientAffichage')
 @login_required
 def modifclientAffiche():
     clients = Client.query.all()
     return render_template("modifclientAffiche.html", clients=clients)
 
 
-# ✅ correction route
-@routes.route.route('/modifclient/<int:id>', methods=['POST'])
+@routes.route('/modifclient/<int:id>', methods=['POST'])
 @login_required
 def modifclient(id):
     client = Client.query.get_or_404(id)
@@ -64,14 +64,14 @@ def modifclient(id):
     return redirect(url_for('routes.modifclientAffiche'))
 
 
-# ✅ correction route
-@routes.route.route('/modifclient/<int:id>', methods=['GET'])
+@routes.route('/modifclient/<int:id>', methods=['GET'])
 @login_required
 def show_update_form(id):
     client = Client.query.get_or_404(id)
     return render_template('modifclient.html', client=client)
 
-@routes.route.route('/client/<int:id>/historique')
+
+@routes.route('/client/<int:id>/historique')
 @login_required
 def historique_client(id):
     client = Client.query.get_or_404(id)
@@ -94,16 +94,14 @@ def historique_client(id):
     )
 
 
-# 🔹 SUPPRESSION CLIENT
-@routes.route.route('/supprimclientAffichage')
+@routes.route('/supprimclientAffichage')
 @login_required
 def supprimclientAffiche():
     clients = Client.query.all()
     return render_template("supprimclientAffiche.html", clients=clients)
 
 
-# ✅ correction route + indentation try
-@routes.route.route('/supprimclient/<int:id>')
+@routes.route('/supprimclient/<int:id>')
 @login_required
 def supprimclient(id):
     client = Client.query.get_or_404(id)

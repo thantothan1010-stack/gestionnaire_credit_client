@@ -1,14 +1,10 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
+from flask import render_template
+from . import routes
+from ..modeles import Client, Article, Vente, Credit
 from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
+from flask_login import login_required
 from sqlalchemy import func, extract
-from datetime import datetime,timedelta
- 
-
-
-routes = Blueprint("routes",__name__)
+from datetime import datetime
 
 
 # 🔥 DASHBOARD
@@ -16,13 +12,11 @@ routes = Blueprint("routes",__name__)
 @login_required
 def dashboard():
 
-    # 📊 STATISTIQUES GLOBALES (hors ventes annulées)
     total_clients = Client.query.count()
     total_articles = Article.query.count()
     total_ventes = Vente.query.filter(Vente.statut != 'annulee').count()
     total_credits = Credit.query.filter(Credit.statut != 'annulee').count()
 
-    # 💰 CHIFFRES GLOBAUX (hors ventes annulées)
     total_chiffre = db.session.query(func.sum(Vente.montant_total)).filter(
         Vente.statut != 'annulee'
     ).scalar() or 0
@@ -41,15 +35,13 @@ def dashboard():
 
     total_montant_ventes = total_chiffre
 
-    # 📅 LABELS DES 6 DERNIERS MOIS
-    mois_noms = ["Jan","Fév","Mars","Avr","Mai","Juin",
-                 "Juil","Aoû","Sep","Oct","Nov","Déc"]
+    mois_noms = ["Jan", "Fév", "Mars", "Avr", "Mai", "Juin",
+                 "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc"]
 
     mois_actuel = datetime.now().month
     mois_indices = [((mois_actuel - i - 1) % 12) + 1 for i in range(5, -1, -1)]
     labels = [mois_noms[m - 1] for m in mois_indices]
 
-    # 📊 MONTANT ENCAISSÉ PAR MOIS (hors ventes annulées)
     data = []
     for m in mois_indices:
         montant = db.session.query(func.sum(Vente.montant_paye)).filter(
@@ -58,7 +50,6 @@ def dashboard():
         ).scalar() or 0
         data.append(float(montant))
 
-    # 📊 MONTANT EN CREDIT PAR MOIS (hors ventes annulées)
     data_credits = []
     for m in mois_indices:
         montant = db.session.query(func.sum(Vente.reste)).filter(
@@ -67,7 +58,6 @@ def dashboard():
         ).scalar() or 0
         data_credits.append(float(montant))
 
-    # 🔥 VENTES RECENTES (tableau historique, hors annulées)
     ventes_recentes = Vente.query.filter(
         Vente.statut != 'annulee'
     ).order_by(Vente.id.desc()).limit(5).all()

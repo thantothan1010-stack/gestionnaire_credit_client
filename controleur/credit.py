@@ -1,13 +1,12 @@
-from flask import Blueprint,render_template,request,flash,redirect,url_for
-from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Utilisateur, Paiement
-from ..extensions import db
-from werkzeug.security import generate_password_hash,check_password_hash
-from flask_login import login_user, login_required, logout_user, current_user
-from sqlalchemy import func, extract
-from datetime import datetime,timedelta
+from flask import render_template
+from . import routes
+from ..modeles import Credit, Vente
+from flask_login import login_required
+from datetime import datetime, timedelta
 
-routes = Blueprint("routes",__name__)
-@routes.route.route('/credit')
+
+# ================= LISTE CREDIT =================
+@routes.route('/credit')
 @login_required
 def credit():
     credits = Credit.query.order_by(Credit.date.desc()).all()
@@ -39,5 +38,3 @@ def credit():
         total_en_cours=total_en_cours,
         total_solde=total_solde
     )
-
-
