@@ -1,10 +1,10 @@
 from flask import render_template, request, flash, redirect, url_for
 from . import routes
-from ..modeles import Client, Vente
+from ..modeles import Client, Vente, Paiement
 from ..extensions import db
 from flask_login import login_required
 from sqlalchemy import func
-
+from ..utils import log_action 
 
 # ================= CLIENT =================
 @routes.route('/addclient', methods=['GET', 'POST'])
@@ -18,6 +18,7 @@ def addclient():
 
         new_client = Client(nom=nom, prenom=prenom, telephone=telephone, adresse=adresse)
         db.session.add(new_client)
+        log_action("Ajout client", f"{nom} {prenom}")
         db.session.commit()
 
         flash("Client ajouté !", "success")
@@ -58,10 +59,11 @@ def modifclient(id):
     client.prenom = request.form.get('prenom')
     client.telephone = request.form.get('telephone')
     client.adresse = request.form.get('adresse')
+    log_action("Modification client", f"{client.nom} {client.prenom} (ID {client.id})")
 
     db.session.commit()
     flash("Client modifié !", "success")
-    return redirect(url_for('routes.modifclientAffiche'))
+    return redirect(url_for('routes.client'))
 
 
 @routes.route('/modifclient/<int:id>', methods=['GET'])
@@ -84,13 +86,22 @@ def historique_client(id):
     total_achete = sum(float(v.montant_total) for v in ventes)
     total_paye = sum(float(v.montant_paye) for v in ventes)
 
+    vente_ids = [v.id for v in ventes]
+    paiements = (
+        Paiement.query.filter(Paiement.id_vente.in_(vente_ids))
+        .order_by(Paiement.date.desc())
+        .all()
+        if vente_ids else []
+    )
+
     return render_template(
         "historique_client.html",
         client=client,
         ventes=ventes,
         total_reste=total_reste,
         total_achete=total_achete,
-        total_paye=total_paye
+        total_paye=total_paye,
+        paiements=paiements
     )
 
 
@@ -105,6 +116,7 @@ def supprimclientAffiche():
 @login_required
 def supprimclient(id):
     client = Client.query.get_or_404(id)
+    log_action("Suppression client", f"{client.nom} {client.prenom} (ID {client.id})")
 
     try:
         db.session.delete(client)

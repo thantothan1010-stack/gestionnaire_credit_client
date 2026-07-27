@@ -13,7 +13,7 @@
 </div>
 
 <div class="table-container">
-    <table class="content-table">
+   <table class="content-table" id="clientTable">
         <thead>
             <tr>
                 <th>ID</th>
@@ -59,7 +59,7 @@
 <script>
 document.getElementById("searchInput").addEventListener("keyup", function() {
     let value = this.value.toLowerCase();
-    document.querySelectorAll(".content-table tbody tr").forEach(row => {
+    document.querySelectorAll("#clientTable tbody tr").forEach(row => {
         row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
     });
 });

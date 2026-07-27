@@ -4,10 +4,13 @@ from ..modeles import Utilisateur
 from ..extensions import db
 from werkzeug.security import generate_password_hash
 from flask_login import login_required
+from ..utils import log_action, admin_required
 
 
 # ================= UTILISATEUR =================
 @routes.route('/addutilisateur', methods=['GET', 'POST'])
+@login_required
+@admin_required
 def addutilisateur():
     if request.method == 'POST':
         nom_user = request.form.get('nom_user')
@@ -34,6 +37,7 @@ def addutilisateur():
             )
 
             db.session.add(new_utilisateur)
+            log_action("Ajout utilisateur", f"{nom_user} ({role})")
             db.session.commit()
             flash("utilisateur ajouté !", "success")
             return redirect(url_for('routes.utilisateur'))
@@ -43,6 +47,7 @@ def addutilisateur():
 
 @routes.route('/utilisateur')
 @login_required
+@admin_required
 def utilisateur():
     utilisateurs = Utilisateur.query.all()
     return render_template("utilisateur.html", utilisateurs=utilisateurs)
@@ -50,6 +55,7 @@ def utilisateur():
 
 @routes.route('/modifutilisateurAffichage')
 @login_required
+@admin_required
 def modifutilisateurAffiche():
     utilisateurs = Utilisateur.query.all()
     return render_template("modifutilisateurAffiche.html", utilisateurs=utilisateurs)
@@ -57,6 +63,7 @@ def modifutilisateurAffiche():
 
 @routes.route('/modifutilisateur/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def modifutilisateur(id):
     utilisateur = Utilisateur.query.get_or_404(id)
 
@@ -66,14 +73,16 @@ def modifutilisateur(id):
 
     if request.form.get('mot_de_passe'):
         utilisateur.mot_de_passe = generate_password_hash(request.form.get('mot_de_passe'))
+        log_action("Modification utilisateur", f"{utilisateur.nom_user} (ID {utilisateur.id})")
 
     db.session.commit()
     flash("utilisateur modifié !", "success")
-    return redirect(url_for('routes.modifutilisateurAffiche'))
+    return redirect(url_for('routes.utilisateur'))
 
 
 @routes.route('/modifutilisateur/<int:id>', methods=['GET'])
 @login_required
+@admin_required
 def utilisateur_update(id):
     utilisateur = Utilisateur.query.get_or_404(id)
     return render_template('modifutilisateur.html', utilisateur=utilisateur)
@@ -81,6 +90,7 @@ def utilisateur_update(id):
 
 @routes.route('/supprimutilisateurAffichage')
 @login_required
+@admin_required
 def supprimutilisateurAffiche():
     utilisateurs = Utilisateur.query.all()
     return render_template("supprimutilisateurAffiche.html", utilisateurs=utilisateurs)
@@ -88,10 +98,12 @@ def supprimutilisateurAffiche():
 
 @routes.route('/supprimutilisateur/<int:id>')
 @login_required
+@admin_required
 def supprimutilisateur(id):
     delete_utilisateur = Utilisateur.query.get_or_404(id)
 
     db.session.delete(delete_utilisateur)
+    log_action("Suppression utilisateur", f"{delete_utilisateur.nom_user}")
     db.session.commit()
 
     flash("utilisateur supprimé !", "success")

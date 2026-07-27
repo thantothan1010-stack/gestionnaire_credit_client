@@ -29,7 +29,7 @@
                 <td>{{ client.create_at.strftime("%d/%m/%Y") }}</td>
                 <td>
                     <a href="{{ url_for('routes.supprimclient', id=client.id) }}"
-                       onclick="return confirm('Supprimer ce client ?')">
+                       data-confirm="Supprimer cet client ? Cette action est irréversible.">
                         <img src="{{ url_for('static', filename='css/images/delete.png') }}" height="22" width="22">
                     </a>
                 </td>

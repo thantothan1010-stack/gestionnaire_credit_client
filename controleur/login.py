@@ -3,6 +3,8 @@ from . import routes
 from ..modeles import Utilisateur
 from werkzeug.security import check_password_hash
 from flask_login import login_user, current_user
+from ..utils import log_action 
+from ..extensions import db
 
 
 # 🔐 LOGIN
@@ -23,6 +25,8 @@ def login():
 
         if user and check_password_hash(user.mot_de_passe, mot_de_passe):
             login_user(user)
+            log_action("Connexion", f"{user.nom_user} s'est connecté")
+            db.session.commit()
             flash("Connexion réussie ✅", "success")
             return redirect(url_for('routes.dashboard'))
         else:

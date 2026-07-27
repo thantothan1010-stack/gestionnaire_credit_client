@@ -6,6 +6,7 @@ from .vente import Vente
 from .ligne_vente import LigneVente
 from .paiement import Paiement
 from .utilisateur import Utilisateur
+from .audit_log import AuditLog
 
 __all__ = [
     "Client",
@@ -16,4 +17,5 @@ __all__ = [
     "LigneVente",
     "Paiement",
     "Utilisateur",
+    "AuditLog"
 ]

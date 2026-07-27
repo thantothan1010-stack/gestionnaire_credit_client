@@ -22,8 +22,8 @@
                 <td>{{ vente.client.nom if vente.client else "N/A" }}</td>
                 <td>{{ vente.montant_total }} FCFA</td>
                 <td>
-                    <a href="{{ url_for('routes.supprimvente', id=vente.id) }}"
-                       onclick="return confirm('Supprimer cette vente ?')">❌ Supprimer</a>
+                    <a href="{{ url_for('routes.supprimvente', id=article.id) }}"
+                       data-confirm="Supprimer cette vente ? Cette action est irréversible.">❌ Supprimer</a>
                 </td>
             </tr>
             {% else %}

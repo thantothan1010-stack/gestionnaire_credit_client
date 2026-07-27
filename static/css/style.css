@@ -584,3 +584,150 @@ grid-template-columns:1fr;
 .badge.Credit{
     background:#ef4444;
 }
+/* ================= MODE SOMBRE ================= */
+[data-theme="dark"]{
+--primary:#3b82f6;
+--dark:#0f172a;
+--dark2:#1e293b;
+--bg:#0b1220;
+--white:#111827;
+--text:#e2e8f0;
+--muted:#94a3b8;
+--shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+[data-theme="dark"] body{
+color:var(--text);
+}
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .chart-box,
+[data-theme="dark"] .content-table,
+[data-theme="dark"] .history-box,
+[data-theme="dark"] .form-box{
+background:var(--white);
+color:var(--text);
+}
+
+[data-theme="dark"] .content-table th,
+[data-theme="dark"] .content-table td,
+[data-theme="dark"] .history-table td{
+border-bottom:1px solid #1e293b;
+color:var(--text);
+}
+
+[data-theme="dark"] .history-table th{
+background:#1e293b;
+color:var(--muted);
+}
+
+[data-theme="dark"] form input,
+[data-theme="dark"] form select,
+[data-theme="dark"] .search-input{
+background:#1e293b;
+border:1px solid #334155;
+color:var(--text);
+}
+
+[data-theme="dark"] .content-table tr:hover,
+[data-theme="dark"] .history-table tr:hover{
+background:#1e293b;
+}
+
+/* BOUTON TOGGLE MODE SOMBRE */
+.theme-toggle{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 15px;
+    margin:10px;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+    background:rgba(255,255,255,0.05);
+}
+
+.theme-toggle:hover{
+    background:rgba(255,255,255,0.1);
+}
+
+/* ================= MODALE DE CONFIRMATION STYLISÉE ================= */
+.modal-overlay{
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(15,23,42,0.6);
+    backdrop-filter:blur(3px);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+}
+
+.modal-overlay.active{
+    display:flex;
+}
+
+.modal-box{
+    background:var(--white, white);
+    color:var(--text, #0f172a);
+    padding:28px;
+    border-radius:16px;
+    width:340px;
+    max-width:90%;
+    box-shadow:0 20px 50px rgba(0,0,0,0.3);
+    text-align:center;
+    animation:modalPop 0.2s ease;
+}
+
+@keyframes modalPop{
+    from{ transform:scale(0.9); opacity:0; }
+    to{ transform:scale(1); opacity:1; }
+}
+
+.modal-box .modal-icon{
+    font-size:34px;
+    margin-bottom:10px;
+}
+
+.modal-box h3{
+    font-size:16px;
+    margin-bottom:8px;
+}
+
+.modal-box p{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:20px;
+}
+
+.modal-actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+}
+
+.modal-actions button{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:500;
+}
+
+.modal-btn-cancel{
+    background:#f1f5f9;
+    color:#334155;
+}
+
+.modal-btn-confirm{
+    background:#dc2626;
+    color:white;
+}
+
+.modal-btn-confirm:hover{
+    opacity:0.9;
+}

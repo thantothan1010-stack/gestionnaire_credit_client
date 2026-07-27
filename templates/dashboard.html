@@ -5,6 +5,13 @@
 
 {% block content %}
 
+{% if nb_clients_en_retard > 0 %}
+<div style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; border-radius:10px; padding:14px 18px; margin-bottom:20px; font-weight:600; display:flex; align-items:center; gap:10px;">
+    🔴 {{ nb_clients_en_retard }} client{{ 's' if nb_clients_en_retard > 1 else '' }} en retard de plus de 30 jours sur son crédit
+    <a href="{{ url_for('routes.credit') }}" style="margin-left:auto; color:#991b1b; text-decoration:underline;">Voir les crédits ⟶</a>
+</div>
+{% endif %}
+
 <!-- 🔥 LIGNE 1 -->
 <div class="cardBox">
 
@@ -70,6 +77,34 @@
     </div>
 
 </div>
+<!-- 🔥 LIGNE 3 - NOUVEAUX KPI -->
+<div class="cardBox">
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ panier_moyen | round(0) }} FCFA</div>
+            <div class="cardName">Panier moyen</div>
+        </div>
+        <div class="iconBx">🧺</div>
+    </div>
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ client_fidele_nom }}</div>
+            <div class="cardName">Client fidèle ({{ client_fidele_nb }} achats)</div>
+        </div>
+        <div class="iconBx">⭐</div>
+    </div>
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ article_top_nom }}</div>
+            <div class="cardName">Article le plus vendu ({{ article_top_qte }})</div>
+        </div>
+        <div class="iconBx">🏆</div>
+    </div>
+
+</div>
 
 <!-- 🔥 GRAPHIQUES -->
 <div class="charts">
@@ -102,6 +137,7 @@
                 <th>Client</th>
                 <th>Statut</th>
                 <th>Date</th>
+                <th>Heure</th>
             </tr>
         </thead>
         <tbody>
@@ -114,10 +150,11 @@
                     </span>
                 </td>
                 <td>{{ vente.date.strftime("%d/%m/%Y") if vente.date else "" }}</td>
+                <td>{{ vente.date.strftime("%H:%M") if vente.date else "" }}</td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="3" style="text-align:center;color:var(--muted);">
+                <td colspan="4" style="text-align:center;color:var(--muted);">
                     Aucune vente récente
                 </td>
             </tr>
@@ -127,6 +164,39 @@
 
 </div>
 
+<!-- 🔥 DERNIERS VERSEMENTS -->
+<div class="history-box" style="margin-top:25px;">
+
+    <h3>💰 Derniers versements</h3>
+
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Vente</th>
+                <th>Montant</th>
+                <th>Date</th>
+                <th>Heure</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in derniers_versements %}
+            <tr>
+                <td>Vente #{{ p.id_vente }}</td>
+                <td>{{ p.montant }} FCFA</td>
+                <td>{{ p.date.strftime("%d/%m/%Y") }}</td>
+                <td>{{ p.date.strftime("%H:%M") }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align:center;color:var(--muted);">
+                    Aucun versement récent
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
 <!-- 🔥 CHART JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -221,15 +291,16 @@ new Chart(document.getElementById('lineChart'), {
 });
 
 /* =========================================================
-   🔥 GRAPHE 3 - DOUGHNUT : REPARTITION GLOBALE + % AU CENTRE
+   🔥 GRAPHE 3 - DOUGHNUT : REPARTITION GLOBALE + % A COTE
 ========================================================= */
 const totalGlobal = totalEncaisse + totalCredit;
 const pctEncaisse = totalGlobal ? Math.round((totalEncaisse / totalGlobal) * 100) : 0;
+const pctCredit = totalGlobal ? Math.round((totalCredit / totalGlobal) * 100) : 0;
 
 new Chart(document.getElementById('pieChart'), {
     type: 'doughnut',
     data: {
-        labels: ['Encaissé', 'Crédit'],
+        labels: [`Encaissé (${pctEncaisse}%)`, `Crédit (${pctCredit}%)`],
         datasets: [{
             data: [totalEncaisse, totalCredit],
             backgroundColor: ['#2563eb', '#f59e0b'],
@@ -242,22 +313,7 @@ new Chart(document.getElementById('pieChart'), {
         plugins: {
             legend: { display: true, position: 'bottom' }
         }
-    },
-    plugins: [{
-        id: 'centerText',
-        afterDraw(chart) {
-            const { ctx, chartArea } = chart;
-            if (!chartArea) return;
-            const { width, height, top, left } = chartArea;
-            ctx.save();
-            ctx.font = 'bold 15px Poppins';
-            ctx.fillStyle = '#0f172a';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(pctEncaisse + '% Encaissé', left + width / 2, top + height / 2);
-            ctx.restore();
-        }
-    }]
+    }
 });
 
 </script>

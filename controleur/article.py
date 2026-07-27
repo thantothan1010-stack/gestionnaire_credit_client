@@ -3,6 +3,7 @@ from . import routes
 from ..modeles import Article, LigneVente, Detail_credit
 from ..extensions import db
 from flask_login import login_required
+from ..utils import log_action
 
 
 # ================= ARTICLE =================
@@ -17,6 +18,7 @@ def addarticle():
             description=request.form.get('description')
         )
         db.session.add(article)
+        log_action("Ajout article", f"{article.nom_art}")
         db.session.commit()
         return redirect(url_for('routes.article'))
 
@@ -52,9 +54,11 @@ def modifarticle(id):
     article.prix_unitaire = request.form.get('prix_unitaire')
     article.stock = request.form.get('stock')
     article.description = request.form.get('description')
+    log_action("Modification article", f"{article.nom_art} (ID {article.id})")
 
     db.session.commit()
-    return redirect(url_for('routes.modifarticleAffiche'))
+    flash("Article modifié !", "success")
+    return redirect(url_for('routes.article'))
 
 
 @routes.route('/modifarticle/<int:id>', methods=['GET'])
@@ -84,6 +88,7 @@ def supprimarticle(id):
         return redirect(url_for('routes.article'))
 
     db.session.delete(article_delete)
+    log_action("Suppression article", f"{article_delete.nom_art} (ID {article_delete.id})")
     db.session.commit()
     flash("Article supprimé !", "success")
     return redirect(url_for('routes.article'))

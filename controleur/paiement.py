@@ -1,8 +1,12 @@
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, send_file
 from . import routes
 from ..modeles import Vente, Credit, Paiement
 from ..extensions import db
 from flask_login import login_required
+from io import BytesIO
+from reportlab.lib.pagesizes import A5
+from reportlab.pdfgen import canvas
+from ..utils import log_action
 
 
 # ================= VERSER UN PAIEMENT =================
@@ -49,6 +53,7 @@ def payer_vente(id):
                 for detail in credit.details:
                     detail.montant_payer = vente.montant_paye
                     detail.rest_a_payer = vente.reste
+                    log_action("Paiement enregistré", f"Vente #{vente.id} - {montant} FCFA")
 
         db.session.commit()
 
@@ -56,3 +61,61 @@ def payer_vente(id):
         return redirect(url_for('routes.detail_vente', id=vente.id))
 
     return render_template("payer_vente.html", vente=vente)
+
+
+# ================= REÇU PDF =================
+@routes.route('/paiement/<int:id>/recu')
+@login_required
+def recu_paiement(id):
+    paiement = Paiement.query.get_or_404(id)
+    vente = paiement.vente
+    client = vente.client if vente else None
+
+    buffer = BytesIO()
+    c = canvas.Canvas(buffer, pagesize=A5)
+    width, height = A5
+
+    y = height - 50
+    c.setFont("Helvetica-Bold", 16)
+    c.drawCentredString(width / 2, y, "REÇU DE PAIEMENT")
+    y -= 30
+
+    c.setFont("Helvetica", 11)
+    c.drawString(40, y, f"Reçu N° : {paiement.id}")
+    y -= 20
+    c.drawString(40, y, f"Date : {paiement.date.strftime('%d/%m/%Y')}")
+    y -= 20
+    c.drawString(40, y, f"Heure : {paiement.date.strftime('%H:%M')}")
+    y -= 30
+
+    c.line(40, y, width - 40, y)
+    y -= 25
+
+    nom_client = f"{client.nom} {client.prenom}" if client else "N/A"
+    c.drawString(40, y, f"Client : {nom_client}")
+    y -= 20
+    c.drawString(40, y, f"Vente concernée : #{vente.id}" if vente else "Vente : N/A")
+    y -= 30
+
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(40, y, f"Montant versé : {paiement.montant} FCFA")
+    y -= 25
+
+    c.setFont("Helvetica", 11)
+    if vente:
+        c.drawString(40, y, f"Reste à payer : {vente.reste} FCFA")
+    y -= 40
+
+    c.setFont("Helvetica-Oblique", 9)
+    c.drawCentredString(width / 2, y, "Merci pour votre paiement.")
+
+    c.showPage()
+    c.save()
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=f"recu_paiement_{paiement.id}.pdf",
+        mimetype='application/pdf'
+    )

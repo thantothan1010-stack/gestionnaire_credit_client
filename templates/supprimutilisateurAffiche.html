@@ -25,7 +25,7 @@
                 <td><span class="badge Complet">{{ utilisateur.role }}</span></td>
                 <td>
                     <a href="{{ url_for('routes.supprimutilisateur', id=utilisateur.id) }}"
-                       onclick="return confirm('Supprimer cet utilisateur ?')">
+                       data-confirm="Supprimer cet utilisateur ? Cette action est irréversible.">
                         <img src="{{ url_for('static', filename='css/images/delete.png') }}" height="22" width="22">
                     </a>
                 </td>

@@ -4,7 +4,7 @@ from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit,
 from ..extensions import db
 from flask_login import login_required
 from datetime import datetime, timedelta
-
+from ..utils import log_action
 
 # ================= AJOUT VENTE =================
 @routes.route('/addvente', methods=['GET', 'POST'])
@@ -104,6 +104,7 @@ def addvente():
                     article=ligne.id_article
                 )
                 db.session.add(detail)
+                log_action("Nouvelle vente", f"Vente #{vente.id} - {vente.montant_total} FCFA")
 
         db.session.commit()
 
@@ -158,6 +159,7 @@ def supprimvente(id):
             db.session.delete(credit)
 
     db.session.delete(vente)
+    log_action("Suppression vente", f"Vente #{vente.id}")
     db.session.commit()
 
     flash("Vente supprimée", "success")
@@ -184,6 +186,7 @@ def annulervente(id):
             credit.statut = "annulee"
 
     vente.statut = "annulee"
+    log_action("Annulation vente", f"Vente #{vente.id}")
 
     db.session.commit()
 

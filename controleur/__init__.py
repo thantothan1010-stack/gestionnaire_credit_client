@@ -14,3 +14,4 @@ from . import detail_credit
 from . import utilisateur
 from . import parametre
 from . import paiement
+from . import journal

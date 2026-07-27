@@ -52,8 +52,8 @@
                     <a href="{{ url_for('routes.payer_vente', id=vente.id) }}" class="action-btn edit">Payer</a>
                     {% endif %}
                     {% if vente.statut != 'annulee' %}
-                    <a href="{{ url_for('routes.annulervente', id=vente.id) }}" class="action-btn cancel"
-                       onclick="return confirm('Annuler cette vente ? Le stock sera remis à jour.')">Annuler</a>
+                    <a href="{{ url_for('routes.annulervente', id=vente.id) }}"
+                       data-confirm="Annuler cette vente ? Cette action est irréversible.">">Annuler</a>
                     {% endif %}
                 </td>
             </tr>
