@@ -21,7 +21,7 @@ def admin_required(f):
     """Restreint l'accès à une route aux utilisateurs ayant le rôle 'admin'."""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not current_user.is_authenticated or current_user.role != "admin":
+        if not current_user.is_authenticated or current_user.role != "Administrateur":
             flash("Accès réservé à l'administrateur ❌", "error")
             return redirect(url_for('routes.dashboard'))
         return f(*args, **kwargs)

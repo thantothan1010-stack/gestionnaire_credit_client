@@ -1,9 +1,11 @@
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, send_file
 from . import routes
 from ..modeles import Article, LigneVente, Detail_credit
 from ..extensions import db
 from flask_login import login_required
-from ..utils import log_action
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 
 
 # ================= ARTICLE =================
@@ -18,7 +20,6 @@ def addarticle():
             description=request.form.get('description')
         )
         db.session.add(article)
-        log_action("Ajout article", f"{article.nom_art}")
         db.session.commit()
         return redirect(url_for('routes.article'))
 
@@ -54,11 +55,9 @@ def modifarticle(id):
     article.prix_unitaire = request.form.get('prix_unitaire')
     article.stock = request.form.get('stock')
     article.description = request.form.get('description')
-    log_action("Modification article", f"{article.nom_art} (ID {article.id})")
 
     db.session.commit()
-    flash("Article modifié !", "success")
-    return redirect(url_for('routes.article'))
+    return redirect(url_for('routes.modifarticleAffiche'))
 
 
 @routes.route('/modifarticle/<int:id>', methods=['GET'])
@@ -88,7 +87,58 @@ def supprimarticle(id):
         return redirect(url_for('routes.article'))
 
     db.session.delete(article_delete)
-    log_action("Suppression article", f"{article_delete.nom_art} (ID {article_delete.id})")
     db.session.commit()
     flash("Article supprimé !", "success")
     return redirect(url_for('routes.article'))
+
+
+# ================= EXPORT EXCEL DES ARTICLES =================
+@routes.route('/article/export')
+@login_required
+def export_article_excel():
+    articles = Article.query.all()
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Articles"
+
+    headers = ["ID", "Nom", "Prix unitaire", "Stock", "Description", "Ventes"]
+    ws.append(headers)
+
+    header_font = Font(name="Arial", bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="2563EB", end_color="2563EB", fill_type="solid")
+    for col_num, _ in enumerate(headers, start=1):
+        cell = ws.cell(row=1, column=col_num)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center")
+
+    for a in articles:
+        nb_ventes = LigneVente.query.filter_by(id_article=a.id).count()
+        ws.append([
+            a.id,
+            a.nom_art,
+            float(a.prix_unitaire),
+            a.stock,
+            a.description,
+            nb_ventes
+        ])
+
+    for col_cells in ws.columns:
+        length = max(len(str(cell.value)) if cell.value is not None else 0 for cell in col_cells)
+        ws.column_dimensions[col_cells[0].column_letter].width = length + 4
+
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.font = Font(name="Arial")
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="rapport_articles.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )

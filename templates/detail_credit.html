@@ -6,8 +6,8 @@
 
 <div class="top-actions">
     <a href="{{ url_for('routes.credit') }}">⬅ Retour aux crédits</a>
+    <a href="{{ url_for('routes.export_detail_credit_excel', id=credit.id) }}">📊 Exporter ce crédit</a>
 </div>
-
 <div class="table-container">
     <table class="content-table">
         <thead>

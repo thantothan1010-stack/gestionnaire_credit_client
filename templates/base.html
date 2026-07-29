@@ -17,12 +17,12 @@
         <li><a href="{{ url_for('routes.article') }}">📚 Articles</a></li>
         <li><a href="{{ url_for('routes.credit') }}">💰 Crédits</a></li>
         <li><a href="{{ url_for('routes.vente') }}">🛒 Ventes</a></li>
-        {% if current_user.role == "admin" %}
+        {% if current_user.role == "Administrateur" %}
         <li><a href="{{ url_for('routes.utilisateur') }}">👤 Utilisateurs</a></li>
         {% endif %}
         <li><a href="{{ url_for('routes.parametre') }}">⚙️ Paramètres</a></li>
         <li><a href="{{ url_for('routes.logout') }}">🚪 Déconnexion</a></li>
-        {% if current_user.role == "admin" %}
+        {% if current_user.role == "Administrateur" %}
         <li><a href="{{ url_for('routes.journal') }}">📝 Journal</a></li>
         {% endif %}
     </ul>

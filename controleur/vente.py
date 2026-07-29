@@ -1,10 +1,13 @@
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, send_file
 from . import routes
 from ..modeles import Client, Article, Vente, LigneVente, Credit, Detail_credit, Paiement
 from ..extensions import db
 from flask_login import login_required
 from datetime import datetime, timedelta
-from ..utils import log_action
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+
 
 # ================= AJOUT VENTE =================
 @routes.route('/addvente', methods=['GET', 'POST'])
@@ -104,7 +107,6 @@ def addvente():
                     article=ligne.id_article
                 )
                 db.session.add(detail)
-                log_action("Nouvelle vente", f"Vente #{vente.id} - {vente.montant_total} FCFA")
 
         db.session.commit()
 
@@ -159,7 +161,6 @@ def supprimvente(id):
             db.session.delete(credit)
 
     db.session.delete(vente)
-    log_action("Suppression vente", f"Vente #{vente.id}")
     db.session.commit()
 
     flash("Vente supprimée", "success")
@@ -186,9 +187,61 @@ def annulervente(id):
             credit.statut = "annulee"
 
     vente.statut = "annulee"
-    log_action("Annulation vente", f"Vente #{vente.id}")
 
     db.session.commit()
 
     flash("Vente annulée, stock remis à jour", "success")
     return redirect(url_for('routes.vente'))
+
+
+# ================= EXPORT EXCEL DES VENTES =================
+@routes.route('/vente/export')
+@login_required
+def export_vente_excel():
+    ventes = Vente.query.order_by(Vente.id.desc()).all()
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Ventes"
+
+    headers = ["ID", "Client", "Date", "Heure", "Total", "Payé", "Reste", "Statut"]
+    ws.append(headers)
+
+    header_font = Font(name="Arial", bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="2563EB", end_color="2563EB", fill_type="solid")
+    for col_num, _ in enumerate(headers, start=1):
+        cell = ws.cell(row=1, column=col_num)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center")
+
+    for v in ventes:
+        ws.append([
+            v.id,
+            f"{v.client.nom} {v.client.prenom}" if v.client else "N/A",
+            v.date.strftime("%d/%m/%Y") if v.date else "",
+            v.date.strftime("%H:%M") if v.date else "",
+            float(v.montant_total),
+            float(v.montant_paye),
+            float(v.reste),
+            v.statut
+        ])
+
+    for col_cells in ws.columns:
+        length = max(len(str(cell.value)) if cell.value is not None else 0 for cell in col_cells)
+        ws.column_dimensions[col_cells[0].column_letter].width = length + 4
+
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.font = Font(name="Arial")
+
+    buffer = BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="rapport_ventes.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
