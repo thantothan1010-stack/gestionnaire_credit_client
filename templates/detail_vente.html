@@ -67,11 +67,12 @@
     <tbody>
         <tbody>
             {# Ligne de la vente initiale (acompte éventuel payé à la création) #}
-            <tr>
+           <tr>
                 <td>{{ vente.date.strftime('%d/%m/%Y') if vente.date else '' }}</td>
                 <td>{{ vente.date.strftime('%H:%M') if vente.date else '' }}</td>
-                <td>Vente à crédit (acompte initial)</td>
+                <td>{% if vente.reste|float <= 0 %}Vente payée comptant{% else %}Vente à crédit (acompte initial){% endif %}</td>
                 <td>{{ vente.montant_paye }} FCFA</td>
+                <td><a href="{{ url_for('routes.recu_vente', id=vente.id) }}" class="action-btn view">🧾 Reçu</a></td>
             </tr>
 
             {# Chaque paiement/avance ultérieur, dans l'ordre chronologique #}

@@ -1,12 +1,13 @@
 import os
+
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY") or ""
+    SECRET_KEY = os.environ.get("SECRET_KEY") or "b7f3e9d2a145c8f0e6b2d9a4c7f1e8b3d5a0c9f2e7b4d1a8c3f6e0b9d2a5c8f1"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
 class DevelopementConfig(Config):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
 
-    
 class ProductionConfig(Config):
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or ''

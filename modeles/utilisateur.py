@@ -7,5 +7,5 @@ class Utilisateur(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nom_user = db.Column(db.String(100), nullable=False)
     mot_de_passe = db.Column(db.String(255), nullable=False)
-    telephone = db.Column(db.String(20), nullable=False)
+    telephone = db.Column(db.String(20), nullable=False, unique=True)
     role = db.Column(db.String(80), nullable=False)

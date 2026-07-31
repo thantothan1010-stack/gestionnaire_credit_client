@@ -7,6 +7,14 @@ from datetime import datetime, timedelta
 from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
+from reportlab.lib.pagesizes import A4, A5
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.pdfgen import canvas
+from flask import request as flask_request
+from sqlalchemy import extract
 
 
 # ================= AJOUT VENTE =================
@@ -121,7 +129,20 @@ def addvente():
 @routes.route('/vente')
 @login_required
 def vente():
-    ventes = Vente.query.order_by(Vente.id.desc()).all()
+    statut_filtre = flask_request.args.get('statut', '')
+    mois_filtre = flask_request.args.get('mois', '')
+
+    query = Vente.query
+
+    if statut_filtre:
+        query = query.filter(Vente.statut == statut_filtre)
+
+    if mois_filtre:
+        query = query.filter(extract('month', Vente.date) == int(mois_filtre))
+
+    page = flask_request.args.get('page', 1, type=int)
+    pagination = query.order_by(Vente.id.desc()).paginate(page=page, per_page=15, error_out=False)
+    ventes = pagination.items
 
     en_retard = {}
     for v in ventes:
@@ -130,7 +151,14 @@ def vente():
             v.date and (datetime.utcnow() - v.date) > timedelta(days=30)
         )
 
-    return render_template("vente.html", ventes=ventes, en_retard=en_retard)
+    return render_template(
+        "vente.html",
+        ventes=ventes,
+        en_retard=en_retard,
+        statut_filtre=statut_filtre,
+        mois_filtre=mois_filtre,
+        pagination=pagination
+    )
 
 
 # ================= DETAIL VENTE =================
@@ -142,28 +170,11 @@ def detail_vente(id):
     return render_template("detail_vente.html", vente=vente, paiements=paiements)
 
 
-# ================= SUPPRESSION VENTE =================
+# ================= SUPPRESSION VENTE (désactivée) =================
 @routes.route('/suprimvente/<int:id>')
 @login_required
 def supprimvente(id):
-
-    vente = Vente.query.get_or_404(id)
-
-    for ligne in vente.lignes:
-        db.session.delete(ligne)
-
-    if hasattr(vente, 'id_credit') and vente.id_credit:
-        credit = Credit.query.get(vente.id_credit)
-
-        if credit:
-            for d in credit.details:
-                db.session.delete(d)
-            db.session.delete(credit)
-
-    db.session.delete(vente)
-    db.session.commit()
-
-    flash("Vente supprimée", "success")
+    flash("La suppression d'une vente n'est pas autorisée. Utilisez plutôt l'annulation.", "error")
     return redirect(url_for('routes.vente'))
 
 
@@ -192,6 +203,65 @@ def annulervente(id):
 
     flash("Vente annulée, stock remis à jour", "success")
     return redirect(url_for('routes.vente'))
+
+
+# ================= REÇU DU PAIEMENT INITIAL (comptant ou acompte) =================
+@routes.route('/vente/<int:id>/recu')
+@login_required
+def recu_vente(id):
+    vente = Vente.query.get_or_404(id)
+    client = vente.client
+
+    buffer = BytesIO()
+    c = canvas.Canvas(buffer, pagesize=A5)
+    width, height = A5
+
+    y = height - 50
+    c.setFont("Helvetica-Bold", 16)
+    c.drawCentredString(width / 2, y, "REÇU DE PAIEMENT")
+    y -= 30
+
+    c.setFont("Helvetica", 11)
+    c.drawString(40, y, f"Vente N° : {vente.id}")
+    y -= 20
+    c.drawString(40, y, f"Date : {vente.date.strftime('%d/%m/%Y') if vente.date else ''}")
+    y -= 20
+    c.drawString(40, y, f"Heure : {vente.date.strftime('%H:%M') if vente.date else ''}")
+    y -= 30
+
+    c.line(40, y, width - 40, y)
+    y -= 25
+
+    nom_client = f"{client.nom} {client.prenom}" if client else "N/A"
+    c.drawString(40, y, f"Client : {nom_client}")
+    y -= 20
+    c.drawString(40, y, f"Montant total de la vente : {vente.montant_total} FCFA")
+    y -= 30
+
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(40, y, f"Montant payé (comptant) : {vente.montant_paye} FCFA")
+    y -= 25
+
+    c.setFont("Helvetica", 11)
+    if float(vente.reste) > 0:
+        c.drawString(40, y, f"Reste à payer : {vente.reste} FCFA")
+    else:
+        c.drawString(40, y, "Statut : Payé intégralement ✅")
+    y -= 40
+
+    c.setFont("Helvetica-Oblique", 9)
+    c.drawCentredString(width / 2, y, "Merci pour votre achat.")
+
+    c.showPage()
+    c.save()
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=f"recu_vente_{vente.id}.pdf",
+        mimetype="application/pdf"
+    )
 
 
 # ================= EXPORT EXCEL DES VENTES =================
@@ -244,4 +314,57 @@ def export_vente_excel():
         as_attachment=True,
         download_name="rapport_ventes.xlsx",
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+
+# ================= EXPORT PDF DES VENTES =================
+@routes.route('/vente/export/pdf')
+@login_required
+def export_vente_pdf():
+    ventes = Vente.query.order_by(Vente.id.desc()).all()
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=1.5*cm, bottomMargin=1.5*cm)
+    styles = getSampleStyleSheet()
+    elements = []
+
+    elements.append(Paragraph("Rapport des ventes", styles["Title"]))
+    elements.append(Spacer(1, 12))
+
+    data = [["ID", "Client", "Date", "Total", "Payé", "Reste", "Statut"]]
+
+    for v in ventes:
+        data.append([
+            str(v.id),
+            f"{v.client.nom} {v.client.prenom}" if v.client else "N/A",
+            v.date.strftime("%d/%m/%Y") if v.date else "",
+            f"{float(v.montant_total):.0f} FCFA",
+            f"{float(v.montant_paye):.0f} FCFA",
+            f"{float(v.reste):.0f} FCFA",
+            v.statut
+        ])
+
+    table = Table(data, repeatRows=1)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2563eb")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+
+    elements.append(table)
+    doc.build(elements)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="rapport_ventes.pdf",
+        mimetype="application/pdf"
     )

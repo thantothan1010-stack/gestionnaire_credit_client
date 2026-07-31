@@ -731,3 +731,130 @@ background:#1e293b;
 .modal-btn-confirm:hover{
     opacity:0.9;
 }
+
+/* ================= RESPONSIVE MOBILE AVANCÉ ================= */
+@media(max-width:600px){
+
+    body{
+        font-size:12px;
+    }
+
+    /* Sidebar en icônes seules, très compacte */
+    .navigation{
+        width:60px;
+    }
+
+    .navigation ul li a{
+        padding:10px 8px;
+        justify-content:center;
+        gap:0;
+        font-size:0;
+    }
+
+    .navigation ul li a::first-letter{
+        font-size:16px;
+    }
+
+    .theme-toggle{
+        justify-content:center;
+        padding:10px 8px;
+        font-size:0;
+    }
+
+    #themeIcon{
+        font-size:16px;
+    }
+
+    #themeLabel{
+        display:none;
+    }
+
+    .main{
+        margin-left:60px;
+        padding:12px;
+    }
+
+    /* Cartes KPI en une seule colonne */
+    .cardBox{
+        grid-template-columns:1fr;
+    }
+
+    .card{
+        padding:14px;
+    }
+
+    .card .numbers{
+        font-size:16px;
+    }
+
+    /* Graphiques empilés */
+    .charts{
+        grid-template-columns:1fr;
+    }
+
+    .chart-box{
+        height:220px;
+    }
+
+    /* Tableaux scrollables horizontalement sans casser la mise en page */
+    .table-container,
+    .history-box{
+        overflow-x:auto;
+        -webkit-overflow-scrolling:touch;
+    }
+
+    .content-table,
+    .history-table{
+        min-width:600px;
+    }
+
+    /* Formulaires pleine largeur */
+    .form-box{
+        max-width:100%;
+        margin:15px auto;
+        padding:18px;
+    }
+
+    /* Barre de recherche pleine largeur */
+    .search-bar-wrapper{
+        justify-content:stretch;
+    }
+
+    .search-input{
+        width:100%;
+    }
+
+    /* Barre d'actions qui s'empile proprement */
+    .top-actions{
+        flex-direction:column;
+    }
+
+    .top-actions a{
+        text-align:center;
+    }
+
+    /* Lignes d'articles dynamiques (addvente) empilées */
+    .ligne{
+        flex-direction:column;
+    }
+
+    .ligne select,
+    .ligne input{
+        width:100%;
+    }
+
+    /* Modale de confirmation adaptée */
+    .modal-box{
+        width:88%;
+        padding:20px;
+    }
+}
+
+@media(max-width:400px){
+    .navigation{
+        width:50px;
+    }
+    .main{
+        margin-left:50px;
+    }
+}

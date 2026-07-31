@@ -10,6 +10,8 @@
 
     <form method="POST">
         <input type="text" name="nom_art" placeholder="Nom" value="{{ article.nom_art }}" required>
+        <label>Prix d'achat</label>
+        <input type="number" name="prix_achat" step="0.01" value="{{ article.prix_achat if article else 0 }}" required>
         <input type="number" name="prix_unitaire" step="0.01" placeholder="Prix unitaire" value="{{ article.prix_unitaire }}" required>
         <input type="number" name="stock" placeholder="Stock" value="{{ article.stock }}" required>
         <input type="text" name="description" placeholder="Description" value="{{ article.description }}" required>

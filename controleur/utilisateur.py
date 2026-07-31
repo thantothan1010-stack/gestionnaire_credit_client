@@ -26,6 +26,8 @@ def addutilisateur():
             flash("telephone invalide", "error")
         elif len(role) < 2:
             flash("role invalide", "error")
+        elif Utilisateur.query.filter_by(telephone=telephone).first():
+            flash("Ce numéro de téléphone est déjà utilisé par un autre utilisateur ❌", "error")
         else:
             mot_de_passe_hash = generate_password_hash(mot_de_passe)
 
@@ -73,8 +75,8 @@ def modifutilisateur(id):
 
     if request.form.get('mot_de_passe'):
         utilisateur.mot_de_passe = generate_password_hash(request.form.get('mot_de_passe'))
-        log_action("Modification utilisateur", f"{utilisateur.nom_user} (ID {utilisateur.id})")
 
+    log_action("Modification utilisateur", f"{utilisateur.nom_user} (ID {utilisateur.id})")
     db.session.commit()
     flash("utilisateur modifié !", "success")
     return redirect(url_for('routes.utilisateur'))
@@ -108,6 +110,5 @@ def supprimutilisateur(id):
 
     flash("utilisateur supprimé !", "success")
     return redirect(url_for('routes.supprimutilisateurAffiche'))
-
 
 

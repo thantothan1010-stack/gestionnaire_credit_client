@@ -6,8 +6,10 @@
 
 <div class="top-actions">
     <a href="{{ url_for('routes.addarticle') }}">➕ Ajouter</a>
-    <a href="{{ url_for('routes.export_article_excel') }}">📊 Exporter en Excel</a>
+    <a href="{{ url_for('routes.export_article_excel') }}">📊 Excel</a>
+    <a href="{{ url_for('routes.export_article_pdf') }}">📄 PDF</a>
 </div>
+
 
 <div class="search-bar-wrapper">
     <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher un article...">
@@ -19,6 +21,7 @@
             <tr>
                 <th>ID</th>
                 <th>Nom</th>
+                <th>Prix d'achat</th>
                 <th>Prix unitaire</th>
                 <th>Stock</th>
                 <th>Description</th>
@@ -31,6 +34,7 @@
             <tr>
                 <td>{{ article.id }}</td>
                 <td>{{ article.nom_art }}</td>
+                <td>{{ article.prix_achat }} FCFA</td>
                 <td>{{ article.prix_unitaire }} FCFA</td>
                 <td>
                     {% if article.stock == 0 %}
@@ -45,15 +49,15 @@
                 <td>{{ ventes_par_article[article.id] }} vente(s)</td>
                 <td>
                     <a href="{{ url_for('routes.mise_a_jour', id=article.id) }}" class="action-btn edit">Modifier</a>
-                    {% if ventes_par_article[article.id] == 0 %}
-                    <a href="{{ url_for('routes.supprimarticle', id=article.id) }}" class="action-btn delete"
-                       onclick="return confirm('Supprimer cet article ?')">Supprimer</a>
+                    {% if ventes_par_article[article.id] == 0 and current_user.role == "Administrateur" %}
+                        <a href="{{ url_for('routes.supprimarticle', id=article.id) }}" class="action-btn delete"
+                        data-confirm="Supprimer cet article ? Cette action est irréversible.">Supprimer</a>
                     {% endif %}
                 </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7" style="text-align:center;color:var(--muted);">Aucun article</td>
+                <td colspan="8" style="text-align:center;color:var(--muted);">Aucun article</td>
             </tr>
             {% endfor %}
         </tbody>

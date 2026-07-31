@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block header %}📈 Recette & Bénéfice{% endblock %}
+
+{% block content %}
+
+<div class="cardBox">
+    <div class="card">
+        <div>
+            <div class="numbers">{{ chiffre_affaires | round(0) }} FCFA</div>
+            <div class="cardName">Chiffre d'affaires</div>
+        </div>
+        <div class="iconBx">💵</div>
+    </div>
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ cout_total | round(0) }} FCFA</div>
+            <div class="cardName">Coût total des articles</div>
+        </div>
+        <div class="iconBx">📦</div>
+    </div>
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ benefice_net | round(0) }} FCFA</div>
+            <div class="cardName">{% if benefice_net >= 0 %}Bénéfice net{% else %}Perte nette{% endif %}</div>
+        </div>
+        <div class="iconBx">{% if benefice_net >= 0 %}📈{% else %}📉{% endif %}</div>
+    </div>
+
+    <div class="card">
+        <div>
+            <div class="numbers">{{ marge | round(1) }} %</div>
+            <div class="cardName">Marge</div>
+        </div>
+        <div class="iconBx">🧮</div>
+    </div>
+</div>
+
+<div class="chart-box" style="height:280px;">
+    <h3>Évolution du bénéfice mensuel</h3>
+    <canvas id="beneficeChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = {{ labels|tojson|safe }};
+const beneficeData = {{ benefice_mensuel|tojson|safe }};
+
+new Chart(document.getElementById('beneficeChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Bénéfice (FCFA)',
+            data: beneficeData,
+            backgroundColor: beneficeData.map(v => v >= 0 ? '#22c55e' : '#ef4444'),
+            borderRadius: 6
+        }]
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#e2e8f0' } }
+        }
+    }
+});
+</script>
+
+{% endblock %}

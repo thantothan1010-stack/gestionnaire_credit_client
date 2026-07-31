@@ -6,6 +6,11 @@ from datetime import datetime, timedelta
 from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
 
 
 # ================= LISTE CREDIT =================
@@ -94,4 +99,59 @@ def export_credit_excel():
         as_attachment=True,
         download_name="rapport_credits.xlsx",
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+
+# ================= EXPORT PDF DES CREDITS =================
+@routes.route('/credit/export/pdf')
+@login_required
+def export_credit_pdf():
+    credits = Credit.query.order_by(Credit.date.desc()).all()
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=1.5*cm, bottomMargin=1.5*cm)
+    styles = getSampleStyleSheet()
+    elements = []
+
+    elements.append(Paragraph("Rapport des crédits clients", styles["Title"]))
+    elements.append(Spacer(1, 12))
+
+    data = [["ID", "Client", "Date", "Montant total", "Reste à payer", "Statut"]]
+
+    for c in credits:
+        vente_liee = Vente.query.filter_by(id_credit=c.id).first()
+        reste = float(vente_liee.reste) if vente_liee else 0
+
+        data.append([
+            str(c.id),
+            f"{c.client.nom} {c.client.prenom}" if c.client else "N/A",
+            c.date.strftime("%d/%m/%Y") if c.date else "",
+            f"{float(c.montant_total):.0f} FCFA",
+            f"{reste:.0f} FCFA",
+            c.statut
+        ])
+
+    table = Table(data, repeatRows=1)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2563eb")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+
+    elements.append(table)
+    doc.build(elements)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="rapport_credits.pdf",
+        mimetype="application/pdf"
     )

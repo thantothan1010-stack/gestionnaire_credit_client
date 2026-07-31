@@ -88,16 +88,16 @@
             </tr>
         </thead>
         <tbody>
-            {% for p in paiements %}
-            <tr>
-                <td>{{ p.date.strftime("%d/%m/%Y") }}</td>
-                <td>{{ p.date.strftime("%H:%M") }}</td>
-                <td>Vente #{{ p.id_vente }}</td>
-                <td>{{ p.montant }} FCFA</td>
-                <td><a href="{{ url_for('routes.recu_paiement', id=p.id) }}" class="action-btn view">🧾 Reçu</a></td>
-            </tr>
-            {% else %}
-            <tr>
+    {% for v in ventes %}
+    <tr>
+        <td>{{ v.date.strftime("%d/%m/%Y") if v.date else "" }}</td>
+        <td>{{ v.date.strftime("%H:%M") if v.date else "" }}</td>
+        <td>{% if v.reste|float <= 0 %}Vente #{{ v.id }} payée comptant{% else %}Vente #{{ v.id }} (acompte initial){% endif %}</td>
+        <td>{{ v.montant_paye }} FCFA</td>
+        <td><a href="{{ url_for('routes.recu_vente', id=v.id) }}" class="action-btn view">🧾 Reçu</a></td>
+    </tr>
+    {% endfor %}
+    {% for p in paiements %}
                 <td colspan="5" style="text-align:center;color:var(--muted);">Aucun versement enregistré</td>
             </tr>
             {% endfor %}

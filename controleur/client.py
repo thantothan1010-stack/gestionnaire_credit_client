@@ -7,6 +7,11 @@ from sqlalchemy import func
 from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
 
 
 # ================= CLIENT =================
@@ -18,6 +23,10 @@ def addclient():
         prenom = request.form.get('prenom')
         telephone = request.form.get('telephone')
         adresse = request.form.get('adresse')
+
+        if Client.query.filter_by(telephone=telephone).first():
+            flash("Ce numéro de téléphone est déjà utilisé par un autre client ❌", "error")
+            return redirect(url_for('routes.addclient'))
 
         new_client = Client(nom=nom, prenom=prenom, telephone=telephone, adresse=adresse)
         db.session.add(new_client)
@@ -57,9 +66,15 @@ def modifclientAffiche():
 def modifclient(id):
     client = Client.query.get_or_404(id)
 
+    nouveau_telephone = request.form.get('telephone')
+    existant = Client.query.filter_by(telephone=nouveau_telephone).first()
+    if existant and existant.id != client.id:
+        flash("Ce numéro de téléphone est déjà utilisé par un autre client ❌", "error")
+        return redirect(url_for('routes.show_update_form', id=id))
+
     client.nom = request.form.get('nom')
     client.prenom = request.form.get('prenom')
-    client.telephone = request.form.get('telephone')
+    client.telephone = nouveau_telephone
     client.adresse = request.form.get('adresse')
 
     db.session.commit()
@@ -109,23 +124,15 @@ def historique_client(id):
 @routes.route('/supprimclientAffichage')
 @login_required
 def supprimclientAffiche():
-    clients = Client.query.all()
-    return render_template("supprimclientAffiche.html", clients=clients)
+    flash("La suppression d'un client n'est pas autorisée pour préserver l'historique des ventes et crédits.", "error")
+    return redirect(url_for('routes.client'))
 
 
 @routes.route('/supprimclient/<int:id>')
 @login_required
 def supprimclient(id):
-    client = Client.query.get_or_404(id)
-
-    try:
-        db.session.delete(client)
-        db.session.commit()
-        flash("Client supprimé !", "success")
-    except:
-        flash("Erreur suppression", "error")
-
-    return redirect(url_for('routes.supprimclientAffiche'))
+    flash("La suppression d'un client n'est pas autorisée pour préserver l'historique des ventes et crédits.", "error")
+    return redirect(url_for('routes.client'))
 
 
 # ================= EXPORT EXCEL DES CLIENTS =================
@@ -182,4 +189,60 @@ def export_client_excel():
         as_attachment=True,
         download_name="rapport_clients.xlsx",
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+
+# ================= EXPORT PDF DES CLIENTS =================
+@routes.route('/client/export/pdf')
+@login_required
+def export_client_pdf():
+    clients = Client.query.all()
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=1.5*cm, bottomMargin=1.5*cm)
+    styles = getSampleStyleSheet()
+    elements = []
+
+    elements.append(Paragraph("Rapport des clients", styles["Title"]))
+    elements.append(Spacer(1, 12))
+
+    data = [["ID", "Nom", "Téléphone", "Adresse", "Crédit en cours"]]
+
+    for c in clients:
+        total_reste = db.session.query(func.sum(Vente.reste)).filter(
+            Vente.id_client == c.id,
+            Vente.statut.in_(['credit', 'precompte'])
+        ).scalar() or 0
+
+        data.append([
+            str(c.id),
+            f"{c.nom} {c.prenom}",
+            c.telephone,
+            c.adresse,
+            f"{float(total_reste):.0f} FCFA"
+        ])
+
+    table = Table(data, repeatRows=1)
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2563eb")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+
+    elements.append(table)
+    doc.build(elements)
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name="rapport_clients.pdf",
+        mimetype="application/pdf"
     )

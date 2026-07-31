@@ -6,7 +6,8 @@
 
 <div class="top-actions">
     <a href="{{ url_for('routes.credit') }}">⬅ Retour aux crédits</a>
-    <a href="{{ url_for('routes.export_detail_credit_excel', id=credit.id) }}">📊 Exporter ce crédit</a>
+   <a href="{{ url_for('routes.export_detail_credit_excel', id=credit.id) }}">📊 Excel</a>
+    <a href="{{ url_for('routes.export_detail_credit_pdf', id=credit.id) }}">📄 PDF</a>
 </div>
 <div class="table-container">
     <table class="content-table">
@@ -61,14 +62,13 @@
         <tbody>
             {% if vente %}
             {# Ligne de la vente initiale (acompte éventuel payé à la création) #}
-            <tr>
+           <tr>
                 <td>{{ vente.date.strftime('%d/%m/%Y') if vente.date else '' }}</td>
                 <td>{{ vente.date.strftime('%H:%M') if vente.date else '' }}</td>
                 <td>Vente à crédit (acompte initial)</td>
                 <td>{{ vente.montant_paye }} FCFA</td>
-                <td>—</td>
+                <td><a href="{{ url_for('routes.recu_vente', id=vente.id) }}" class="action-btn view">🧾 Reçu</a></td>
             </tr>
-
             {# Chaque paiement/avance ultérieur, dans l'ordre chronologique #}
             {% for p in paiements %}
             <tr>

@@ -10,6 +10,8 @@
 
     <form method="POST">
         <input type="text" name="nom_art" placeholder="Nom de l'article" required>
+        <label>Prix d'achat</label>
+        <input type="number" name="prix_achat" step="0.01" placeholder="Ex: 15000" required>
         <input type="number" name="prix_unitaire" step="0.01" placeholder="Prix unitaire" required>
         <input type="number" name="stock" min="0" placeholder="Stock" required>
         <input type="text" name="description" placeholder="Description" required>
