@@ -23,17 +23,22 @@
 
         <form method="POST">
             <label for="telephone">Numéro de téléphone</label>
-            <input type="text" id="telephone" name="telephone" required>
+            <input type="text" id="telephone" name="telephone" autocomplete="off" required>
 
             <label for="mot_de_passe">Mot de passe</label>
 
             <div class="password-box">
-                <input type="password" id="mot_de_passe" name="mot_de_passe" required>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="off" required>
                 <i class="fa-solid fa-eye-slash" id="eye" onclick="togglePassword()"></i>
             </div>
 
             <button type="submit">Se connecter</button>
         </form>
+
+        <div style="display:flex; justify-content:space-between; margin-top:15px; font-size:12px;">
+            <a href="{{ url_for('routes.register') }}">Créer un compte</a>
+            <a href="{{ url_for('routes.mot_de_passe_oublie') }}">Mot de passe oublié ?</a>
+       </div>
 
     </div>
 </div>
@@ -53,6 +58,11 @@ function togglePassword() {
         eye.classList.add("fa-eye-slash");
     }
 }
+
+window.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('telephone').value = '';
+    document.getElementById('mot_de_passe').value = '';
+});
 </script>
 
 {% endblock %}

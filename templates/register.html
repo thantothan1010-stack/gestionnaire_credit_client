@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block content %}
+
+<div class="login-container">
+    <div class="login-box">
+        <h2>🔓 Créer un compte</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="{% if category == 'error' %}alert{% else %}alert-correct{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Nom complet</label>
+            <input type="text" name="nom_user" placeholder="Votre nom" required>
+
+            <label>Numéro de téléphone</label>
+            <input type="text" name="telephone" placeholder="Ex: 80475452" required>
+
+            <label>Mot de passe</label>
+            <div class="password-box">
+                <input type="password" name="mot_de_passe" id="mdp1" placeholder="Au moins 6 caractères" required>
+                <i onclick="togglePwd('mdp1', this)">👁</i>
+            </div>
+
+            <label>Confirmer le mot de passe</label>
+            <div class="password-box">
+                <input type="password" name="confirmation" id="mdp2" placeholder="Ressaisir le mot de passe" required>
+                <i onclick="togglePwd('mdp2', this)">👁</i>
+            </div>
+
+            <button type="submit" style="margin-top:15px;">Créer mon compte</button>
+        </form>
+
+        <p style="text-align:center; margin-top:15px;">
+            <a href="{{ url_for('routes.login') }}">← Retour à la connexion</a>
+        </p>
+    </div>
+</div>
+<script>
+function togglePwd(id, icon) {
+    const input = document.getElementById(id);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.textContent = "🙈";
+    } else {
+        input.type = "password";
+        icon.textContent = "👁";
+    }
+}
+</script>
+
+{% endblock %}

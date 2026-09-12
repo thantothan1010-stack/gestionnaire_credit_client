@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block header %}🔑 Changer mon mot de passe{% endblock %}
+
+{% block content %}
+
+<div class="form-box">
+
+    <h2>🔑 Changer mon mot de passe</h2>
+
+    <form method="POST">
+        <label>Ancien mot de passe</label>
+        <input type="password" name="ancien_mot_de_passe" required>
+
+        <label>Nouveau mot de passe</label>
+        <input type="password" name="nouveau_mot_de_passe" placeholder="Au moins 6 caractères" required>
+
+        <label>Confirmer le nouveau mot de passe</label>
+        <input type="password" name="confirmation" required>
+
+        <button type="submit" style="margin-top:15px;">Changer le mot de passe</button>
+    </form>
+
+</div>
+
+{% endblock %}
