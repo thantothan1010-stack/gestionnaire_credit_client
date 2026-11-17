@@ -24,6 +24,10 @@ def login():
         user = Utilisateur.query.filter_by(telephone=telephone).first()
 
         if user and check_password_hash(user.mot_de_passe, mot_de_passe):
+            if not user.actif:
+                flash("Ce compte est désactivé. Veuillez contacter l'administrateur ❌", "error")
+                return redirect(url_for('routes.login'))
+
             login_user(user)
             log_action("Connexion", f"{user.nom_user} s'est connecté")
             db.session.commit()

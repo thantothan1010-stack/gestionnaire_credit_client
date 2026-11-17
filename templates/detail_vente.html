@@ -98,8 +98,8 @@
     {% if vente.statut in ['credit', 'precompte'] %}
     <a href="{{ url_for('routes.payer_vente', id=vente.id) }}">💵 Verser un paiement</a>
     {% endif %}
-    <a href="{{ url_for('routes.supprimvente', id=vente.id) }}"
-       onclick="return confirm('Supprimer cette vente ?')">❌ Supprimer</a>
+    <!-- <a href="{{ url_for('routes.supprimvente', id=vente.id) }}"
+       onclick="return confirm('Supprimer cette vente ?')">❌ Supprimer</a> -->
 </div>
 
 </div>

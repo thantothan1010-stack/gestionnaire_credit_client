@@ -33,6 +33,7 @@ def create_app(config_name=None):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return db.session.get(Utilisateur, int(user_id))
+        user = db.session.get(Utilisateur, int(user_id))
+        return user if user and user.actif else None 
 
     return app

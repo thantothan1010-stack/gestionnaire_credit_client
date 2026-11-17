@@ -15,6 +15,7 @@ from reportlab.lib.units import cm
 from reportlab.pdfgen import canvas
 from flask import request as flask_request
 from sqlalchemy import extract
+from ..utils import log_action, admin_required
 
 
 # ================= AJOUT VENTE =================
@@ -170,11 +171,38 @@ def detail_vente(id):
     return render_template("detail_vente.html", vente=vente, paiements=paiements)
 
 
-# ================= SUPPRESSION VENTE (désactivée) =================
+# ================= SUPPRESSION D'UNE VENTE (uniquement si annulée) =================
 @routes.route('/suprimvente/<int:id>')
 @login_required
+@admin_required
 def supprimvente(id):
-    flash("La suppression d'une vente n'est pas autorisée. Utilisez plutôt l'annulation.", "error")
+    vente = Vente.query.get_or_404(id)
+
+    if vente.statut != "annulee":
+        flash("Seule une vente annulée peut être supprimée. Annulez-la d'abord ❌", "error")
+        return redirect(url_for('routes.vente'))
+
+    nom_client = f"{vente.client.nom} {vente.client.prenom}" if vente.client else "N/A"
+    details_log = f"Vente #{vente.id} - {nom_client} - {vente.montant_total} FCFA"
+
+    credit = Credit.query.get(vente.id_credit) if vente.id_credit else None
+
+    # Versements et lignes d'articles de cette vente
+    Paiement.query.filter_by(id_vente=vente.id).delete()
+    LigneVente.query.filter_by(id_vente=vente.id).delete()
+
+    db.session.delete(vente)
+    db.session.flush()
+
+    # Crédit lié et ses détails
+    if credit:
+        Detail_credit.query.filter_by(credit=credit.id).delete()
+        db.session.delete(credit)
+
+    log_action("Suppression vente annulée", details_log)
+    db.session.commit()
+
+    flash("Vente annulée supprimée définitivement ✅", "success")
     return redirect(url_for('routes.vente'))
 
 

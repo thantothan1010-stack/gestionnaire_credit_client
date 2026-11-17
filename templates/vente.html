@@ -6,13 +6,14 @@
 
 <div class="top-actions">
     <a href="{{ url_for('routes.addvente') }}">➕ Nouvelle vente</a>
-   <a href="{{ url_for('routes.export_vente_excel') }}">📊 Excel</a>
-<a href="{{ url_for('routes.export_vente_pdf') }}">📄 PDF</a>
+    <a href="{{ url_for('routes.export_vente_excel') }}">📊 Excel</a>
+    <a href="{{ url_for('routes.export_vente_pdf') }}">📄 PDF</a>
 </div>
 
 <div class="search-bar-wrapper">
     <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher une vente...">
 </div>
+
 <form method="GET" style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
     <select name="statut" onchange="this.form.submit()">
         <option value="">Tous les statuts</option>
@@ -79,12 +80,19 @@
                 </td>
                 <td>
                     <a href="{{ url_for('routes.detail_vente', id=vente.id) }}" class="action-btn view">Voir</a>
+
                     {% if vente.statut in ['credit', 'precompte'] %}
                     <a href="{{ url_for('routes.payer_vente', id=vente.id) }}" class="action-btn edit">Payer</a>
                     {% endif %}
+
                     {% if vente.statut != 'annulee' %}
-                    <a href="{{ url_for('routes.annulervente', id=vente.id) }}"
-                       data-confirm="Annuler cette vente ? Cette action est irréversible.">">Annuler</a>
+                    <a href="{{ url_for('routes.annulervente', id=vente.id) }}" class="action-btn cancel"
+                       data-confirm="Annuler cette vente ? Le stock sera remis à jour.">Annuler</a>
+                    {% endif %}
+
+                    {% if vente.statut == 'annulee' and current_user.role == "Administrateur" %}
+                    <a href="{{ url_for('routes.supprimvente', id=vente.id) }}" class="action-btn delete"
+                       data-confirm="Supprimer définitivement cette vente annulée ? Son crédit, ses détails et ses versements seront aussi supprimés.">Supprimer</a>
                     {% endif %}
                 </td>
             </tr>
@@ -96,6 +104,7 @@
         </tbody>
     </table>
 </div>
+
 <div style="display:flex; justify-content:center; gap:10px; margin-top:15px;">
     {% if pagination.has_prev %}
     <a href="{{ url_for('routes.vente', page=pagination.prev_num, statut=statut_filtre, mois=mois_filtre) }}" class="action-btn view">← Précédent</a>

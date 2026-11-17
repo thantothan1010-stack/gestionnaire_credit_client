@@ -9,3 +9,4 @@ class Utilisateur(UserMixin, db.Model):
     mot_de_passe = db.Column(db.String(255), nullable=False)
     telephone = db.Column(db.String(20), nullable=False, unique=True)
     role = db.Column(db.String(80), nullable=False)
+    actif = db.Column(db.Boolean, nullable=False, default=True)

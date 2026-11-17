@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block header %}👤 Mes utilisateurs{% endblock %}
+{% block header %}👤 Utilisateurs{% endblock %}
 
 {% block content %}
 
@@ -13,32 +13,50 @@
 </div>
 
 <div class="table-container">
-    <table class="content-table">
+    <table class="content-table" id="userTable">
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Nom d'utilisateur</th>
+                <th>Nom</th>
                 <th>Téléphone</th>
                 <th>Rôle</th>
+                <th>Statut</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            {% for utilisateur in utilisateurs %}
+            {% for u in utilisateurs %}
             <tr>
-                <td>{{ utilisateur.id }}</td>
-                <td>{{ utilisateur.nom_user }}</td>
-                <td>{{ utilisateur.telephone }}</td>
-                <td><span class="badge Complet">{{ utilisateur.role }}</span></td>
+                <td>{{ u.id }}</td>
+                <td>{{ u.nom_user }}</td>
+                <td>{{ u.telephone }}</td>
+                <td>{{ u.role }}</td>
                 <td>
-                    <a href="{{ url_for('routes.utilisateur_update', id=utilisateur.id) }}" class="action-btn edit">✏ Modifier</a>
-                    <a href="{{ url_for('routes.supprimutilisateur', id=utilisateur.id) }}" class="action-btn delete"
-                    onclick="return confirm('Supprimer cet utilisateur ?')">🗑 Supprimer</a>
+                    {% if u.actif %}
+                        <span class="badge Complet">✓ Actif</span>
+                    {% else %}
+                        <span class="badge Annulee">⛔ Désactivé</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('routes.utilisateur_update', id=u.id) }}" class="action-btn edit">Modifier</a>
+
+                    {% if u.id == current_user.id %}
+                        <span class="badge Precompte">Vous</span>
+                    {% elif u.actif %}
+                        <a href="{{ url_for('routes.toggle_utilisateur', id=u.id) }}" class="action-btn cancel"
+                           data-confirm="Désactiver le compte de {{ u.nom_user }} ? Cette personne ne pourra plus se connecter.">Désactiver</a>
+                    {% else %}
+                        <a href="{{ url_for('routes.toggle_utilisateur', id=u.id) }}" class="action-btn view"
+                           data-confirm="Réactiver le compte de {{ u.nom_user }} ?">Réactiver</a>
+                        <a href="{{ url_for('routes.supprimutilisateur', id=u.id) }}" class="action-btn delete"
+                           data-confirm="Supprimer définitivement le compte de {{ u.nom_user }} ? Cette action est irréversible.">Supprimer</a>
+                    {% endif %}
                 </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="5" style="text-align:center;color:var(--muted);">Aucun utilisateur</td>
+                <td colspan="6" style="text-align:center;color:var(--muted);">Aucun utilisateur</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -48,7 +66,7 @@
 <script>
 document.getElementById("searchInput").addEventListener("keyup", function() {
     let value = this.value.toLowerCase();
-    document.querySelectorAll(".content-table tbody tr").forEach(row => {
+    document.querySelectorAll("#userTable tbody tr").forEach(row => {
         row.style.display = row.innerText.toLowerCase().includes(value) ? "" : "none";
     });
 });
