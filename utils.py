@@ -1,11 +1,12 @@
-from flask_login import current_user
+import re
 from functools import wraps
-from flask import redirect, url_for, flash
+from flask import redirect, url_for, flash, current_app
+from flask_login import current_user
 from .extensions import db
 
 
 def log_action(action, details=""):
-    """Enregistre une action dans le journal d'activité (audit log)."""
+    """Enregistre une action dans le journal d'activité."""
     from .modeles import AuditLog
 
     entry = AuditLog(
@@ -18,11 +19,46 @@ def log_action(action, details=""):
 
 
 def admin_required(f):
-    """Restreint l'accès à une route aux utilisateurs ayant le rôle 'admin'."""
+    """Réservé au propriétaire de la boutique."""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not current_user.is_authenticated or current_user.role != "Administrateur":
-            flash("Accès réservé à l'administrateur ❌", "error")
+        if not current_user.is_authenticated or not current_user.est_proprietaire:
+            flash("Accès réservé au propriétaire de la boutique ❌", "error")
             return redirect(url_for('routes.dashboard'))
         return f(*args, **kwargs)
     return decorated
+
+
+def email_valide(email):
+    return bool(email) and "@" in email and "." in email.split("@")[-1]
+
+
+def nom_user_valide(nom):
+    return bool(re.fullmatch(r"[A-Za-z0-9._-]{3,50}", nom or ""))
+
+
+def telephone_valide(tel):
+    return bool(re.fullmatch(r"\+?\d{6,15}", tel or ""))
+
+
+def nom_user_pris(nom, sauf_id=None):
+    """Vrai si ce nom d'utilisateur existe déjà (majuscules ignorées)."""
+    from .modeles import Utilisateur
+    q = Utilisateur.query.filter(db.func.lower(Utilisateur.nom_user) == nom.strip().lower())
+    if sauf_id:
+        q = q.filter(Utilisateur.id != sauf_id)
+    return q.first() is not None
+
+
+def send_sms(numero, message):
+    """Envoi de SMS via Africa's Talking (non utilisé pour l'instant)."""
+    try:
+        import africastalking
+        africastalking.initialize(current_app.config.get("AT_USERNAME"), current_app.config.get("AT_API_KEY"))
+        if not numero.startswith("+"):
+            numero = "+227" + numero
+        africastalking.SMS.send(message, [numero])
+        return True
+    except Exception as e:
+        print(f"[SMS] Échec de l'envoi : {e}")
+        return False

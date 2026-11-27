@@ -11,34 +11,23 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="{% if category == 'error' %}alert{% else %}alert-correct{% endif %}">
-                    {{ message }}
-                </div>
+                <div class="{% if category == 'error' %}alert{% else %}alert-correct{% endif %}">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
-        <p style="text-align:center; margin-top:15px;">
-            <a href="{{ url_for('routes.login') }}">← Retour à la connexion</a>
+        <p style="color:var(--muted); font-size:12px; margin-bottom:10px;">
+            Saisissez votre nom d'utilisateur. Un email contenant un lien de réinitialisation sera envoyé au propriétaire de la boutique.
         </p>
 
         <form method="POST">
-            <label>Numéro de téléphone</label>
-            <input type="text" name="telephone" required>
+            <label>Nom d'utilisateur</label>
+            <input type="text" name="nom_user" autocomplete="off" required>
 
-            <label>Nom associé au compte</label>
-            <input type="text" name="nom_user" required>
-
-            <label>Nouveau mot de passe</label>
-            <input type="password" name="nouveau_mot_de_passe" placeholder="Au moins 6 caractères" required>
-
-            <label>Confirmer le nouveau mot de passe</label>
-            <input type="password" name="confirmation" required>
-
-            <button type="submit" style="margin-top:15px;">Réinitialiser</button>
+            <button type="submit">Envoyer la demande</button>
         </form>
 
         <p style="text-align:center; margin-top:15px;">
-            <a href="{{ url_for('routes.login') }}" style="color:rgba(255,255,255,0.85);">← Retour à la connexion</a>
+            <a href="{{ url_for('routes.login') }}">← Retour à la connexion</a>
         </p>
 
     </div>

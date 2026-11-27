@@ -90,7 +90,7 @@
                        data-confirm="Annuler cette vente ? Le stock sera remis à jour.">Annuler</a>
                     {% endif %}
 
-                    {% if vente.statut == 'annulee' and current_user.role == "Administrateur" %}
+                    {% if vente.statut == 'annulee' and current_user.est_proprietaire %}
                     <a href="{{ url_for('routes.supprimvente', id=vente.id) }}" class="action-btn delete"
                        data-confirm="Supprimer définitivement cette vente annulée ? Son crédit, ses détails et ses versements seront aussi supprimés.">Supprimer</a>
                     {% endif %}

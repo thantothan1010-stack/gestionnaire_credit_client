@@ -1,121 +1,76 @@
-from flask import render_template, request, flash, redirect, url_for, send_file
+from flask import render_template, request, flash, redirect, url_for
 from . import routes
-from ..modeles import Vente, Credit, Paiement
 from ..extensions import db
-from flask_login import login_required
-from io import BytesIO
-from reportlab.lib.pagesizes import A5
-from reportlab.pdfgen import canvas
-from ..utils import log_action
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import login_required, current_user
+from ..utils import email_valide, nom_user_valide, nom_user_pris, log_action
+from ..emails import envoyer_email
 
 
-# ================= VERSER UN PAIEMENT =================
-@routes.route('/vente/<int:id>/payer', methods=['GET', 'POST'])
+# ================= PARAMETRES (mon propre compte) =================
+@routes.route('/parametre', methods=['GET', 'POST'])
 @login_required
-def payer_vente(id):
-    vente = Vente.query.get_or_404(id)
-
-    if vente.statut == "annulee":
-        flash("Impossible de payer une vente annulée", "error")
-        return redirect(url_for('routes.detail_vente', id=vente.id))
-
-    if vente.statut == "complet":
-        flash("Cette vente est déjà entièrement payée", "error")
-        return redirect(url_for('routes.detail_vente', id=vente.id))
+def parametre():
 
     if request.method == 'POST':
-        montant = float(request.form.get('montant') or 0)
+        nouveau_nom = (request.form.get('nom_user') or '').strip()
+        nouvel_email = (request.form.get('email') or '').strip().lower()
+        email_boutique = (request.form.get('email_boutique') or '').strip().lower()
+        ancien_mdp = request.form.get('ancien_mot_de_passe')
+        nouveau_mdp = request.form.get('nouveau_mot_de_passe')
+        gest = current_user.gestionnaire
 
-        if montant <= 0:
-            flash("Le montant doit être supérieur à 0", "error")
-            return redirect(url_for('routes.payer_vente', id=id))
+        if not nom_user_valide(nouveau_nom):
+            flash("Nom d'utilisateur invalide : 3 à 50 caractères, lettres, chiffres, point, tiret ou underscore ❌", "error")
+            return redirect(url_for('routes.parametre'))
 
-        if montant > float(vente.reste):
-            flash(f"Le montant dépasse le reste à payer ({vente.reste} FCFA)", "error")
-            return redirect(url_for('routes.payer_vente', id=id))
+        if nom_user_pris(nouveau_nom, sauf_id=current_user.id):
+            flash("Ce nom d'utilisateur existe déjà ❌", "error")
+            return redirect(url_for('routes.parametre'))
 
-        paiement = Paiement(id_vente=vente.id, montant=montant)
-        db.session.add(paiement)
+        if nouvel_email and not email_valide(nouvel_email):
+            flash("Adresse email invalide ❌", "error")
+            return redirect(url_for('routes.parametre'))
 
-        vente.montant_paye = float(vente.montant_paye) + montant
-        vente.reste = float(vente.montant_total) - vente.montant_paye
+        if current_user.est_proprietaire and gest and not email_valide(email_boutique):
+            flash("L'email de la boutique est obligatoire et doit être valide ❌", "error")
+            return redirect(url_for('routes.parametre'))
 
-        if vente.reste <= 0:
-            vente.statut = "complet"
-        else:
-            vente.statut = "precompte"
+        mdp_change = False
+        if ancien_mdp or nouveau_mdp:
+            if not (ancien_mdp and nouveau_mdp):
+                flash("Pour changer le mot de passe, remplissez l'ancien et le nouveau ❗", "error")
+                return redirect(url_for('routes.parametre'))
+            if len(nouveau_mdp) < 6:
+                flash("Le nouveau mot de passe doit contenir au moins 6 caractères ❗", "error")
+                return redirect(url_for('routes.parametre'))
+            if not check_password_hash(current_user.mot_de_passe, ancien_mdp):
+                flash("Ancien mot de passe incorrect ❌", "error")
+                return redirect(url_for('routes.parametre'))
+            mdp_change = True
 
-        if vente.id_credit:
-            credit = Credit.query.get(vente.id_credit)
-            if credit:
-                credit.statut = vente.statut
+        current_user.nom_user = nouveau_nom
+        current_user.email = nouvel_email or None
+        if current_user.est_proprietaire and gest:
+            gest.email = email_boutique
 
-                for detail in credit.details:
-                    detail.montant_payer = vente.montant_paye
-                    detail.rest_a_payer = vente.reste
-                    log_action("Paiement enregistré", f"Vente #{vente.id} - {montant} FCFA")
+        if mdp_change:
+            current_user.mot_de_passe = generate_password_hash(nouveau_mdp)
+            log_action("Changement de mot de passe", f"{current_user.nom_user} a changé son mot de passe")
 
         db.session.commit()
 
-        flash(f"✅ Paiement de {montant} FCFA enregistré", "success")
-        return redirect(url_for('routes.detail_vente', id=vente.id))
+        # Un employé change son mot de passe : le propriétaire est prévenu par email
+        if mdp_change and not current_user.est_proprietaire and gest and gest.email:
+            envoyer_email(
+                gest.email,
+                "Un mot de passe a été modifié",
+                f"Bonjour {gest.prenom},\n\n"
+                f"L'utilisateur « {current_user.nom_user} » vient de modifier son mot de passe depuis son compte.\n\n"
+                f"Si ce n'est pas normal, désactivez son compte dans la page « Utilisateurs »."
+            )
 
-    return render_template("payer_vente.html", vente=vente)
+        flash("Profil et mot de passe mis à jour ✅" if mdp_change else "Profil mis à jour ✅", "success")
+        return redirect(url_for('routes.parametre'))
 
-
-# ================= REÇU PDF =================
-@routes.route('/paiement/<int:id>/recu')
-@login_required
-def recu_paiement(id):
-    paiement = Paiement.query.get_or_404(id)
-    vente = paiement.vente
-    client = vente.client if vente else None
-
-    buffer = BytesIO()
-    c = canvas.Canvas(buffer, pagesize=A5)
-    width, height = A5
-
-    y = height - 50
-    c.setFont("Helvetica-Bold", 16)
-    c.drawCentredString(width / 2, y, "REÇU DE PAIEMENT")
-    y -= 30
-
-    c.setFont("Helvetica", 11)
-    c.drawString(40, y, f"Reçu N° : {paiement.id}")
-    y -= 20
-    c.drawString(40, y, f"Date : {paiement.date.strftime('%d/%m/%Y')}")
-    y -= 20
-    c.drawString(40, y, f"Heure : {paiement.date.strftime('%H:%M')}")
-    y -= 30
-
-    c.line(40, y, width - 40, y)
-    y -= 25
-
-    nom_client = f"{client.nom} {client.prenom}" if client else "N/A"
-    c.drawString(40, y, f"Client : {nom_client}")
-    y -= 20
-    c.drawString(40, y, f"Vente concernée : #{vente.id}" if vente else "Vente : N/A")
-    y -= 30
-
-    c.setFont("Helvetica-Bold", 13)
-    c.drawString(40, y, f"Montant versé : {paiement.montant} FCFA")
-    y -= 25
-
-    c.setFont("Helvetica", 11)
-    if vente:
-        c.drawString(40, y, f"Reste à payer : {vente.reste} FCFA")
-    y -= 40
-
-    c.setFont("Helvetica-Oblique", 9)
-    c.drawCentredString(width / 2, y, "Merci pour votre paiement.")
-
-    c.showPage()
-    c.save()
-    buffer.seek(0)
-
-    return send_file(
-        buffer,
-        as_attachment=True,
-        download_name=f"recu_paiement_{paiement.id}.pdf",
-        mimetype='application/pdf'
-    )
+    return render_template("parametre.html")

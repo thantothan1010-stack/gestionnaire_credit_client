@@ -12,4 +12,6 @@ class AuditLog(db.Model):
     action = db.Column(db.String(255), nullable=False)
     details = db.Column(db.String(500), nullable=True)
 
+    id_gestionnaire = db.Column(db.Integer, db.ForeignKey('gestionnaire.id'), nullable=True)
+
     utilisateur = db.relationship("Utilisateur")

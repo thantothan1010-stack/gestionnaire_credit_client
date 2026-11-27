@@ -49,7 +49,7 @@
                 <td>{{ ventes_par_article[article.id] }} vente(s)</td>
                 <td>
                     <a href="{{ url_for('routes.mise_a_jour', id=article.id) }}" class="action-btn edit">Modifier</a>
-                    {% if ventes_par_article[article.id] == 0 and current_user.role == "Administrateur" %}
+                    {% if ventes_par_article[article.id] == 0 and current_user.est_proprietaire %}
                         <a href="{{ url_for('routes.supprimarticle', id=article.id) }}" class="action-btn delete"
                         data-confirm="Supprimer cet article ? Cette action est irréversible.">Supprimer</a>
                     {% endif %}

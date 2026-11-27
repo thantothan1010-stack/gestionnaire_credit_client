@@ -17,8 +17,8 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Nom</th>
-                <th>Téléphone</th>
+                <th>Nom d'utilisateur</th>
+                <th>Email</th>
                 <th>Rôle</th>
                 <th>Statut</th>
                 <th>Actions</th>
@@ -29,7 +29,7 @@
             <tr>
                 <td>{{ u.id }}</td>
                 <td>{{ u.nom_user }}</td>
-                <td>{{ u.telephone }}</td>
+                <td>{{ u.email or "—" }}</td>
                 <td>{{ u.role }}</td>
                 <td>
                     {% if u.actif %}
@@ -39,7 +39,7 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{{ url_for('routes.utilisateur_update', id=u.id) }}" class="action-btn edit">Modifier</a>
+                    <a href="{{ url_for('routes.modifutilisateur', id=u.id) }}" class="action-btn edit">Modifier</a>
 
                     {% if u.id == current_user.id %}
                         <span class="badge Precompte">Vous</span>

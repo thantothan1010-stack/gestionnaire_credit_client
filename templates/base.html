@@ -11,19 +11,19 @@
 
 {% if not hide_sidebar %}
 <div class="navigation">
-    <ul>
+       <ul>
         <li><a href="{{ url_for('routes.dashboard') }}">🏠 Dashboard</a></li>
         <li><a href="{{ url_for('routes.client') }}">👥 Clients</a></li>
         <li><a href="{{ url_for('routes.article') }}">📚 Articles</a></li>
         <li><a href="{{ url_for('routes.credit') }}">💰 Crédits</a></li>
         <li><a href="{{ url_for('routes.vente') }}">🛒 Ventes</a></li>
+        {% if current_user.est_proprietaire %}
         <li><a href="{{ url_for('routes.benefice') }}">📈 Recette</a></li>
-        {% if current_user.role == "Administrateur" %}
         <li><a href="{{ url_for('routes.utilisateur') }}">👤 Utilisateurs</a></li>
         {% endif %}
         <li><a href="{{ url_for('routes.parametre') }}">⚙️ Paramètres</a></li>
         <li><a href="{{ url_for('routes.logout') }}">🚪 Déconnexion</a></li>
-        {% if current_user.role == "Administrateur" %}
+        {% if current_user.est_proprietaire %}
         <li><a href="{{ url_for('routes.journal') }}">📝 Journal</a></li>
         {% endif %}
     </ul>

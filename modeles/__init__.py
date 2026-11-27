@@ -1,3 +1,4 @@
+from .gestionnaire import Gestionnaire
 from .client import Client
 from .article import Article
 from .credit import Credit
@@ -9,6 +10,7 @@ from .utilisateur import Utilisateur
 from .audit_log import AuditLog
 
 __all__ = [
+    "Gestionnaire",
     "Client",
     "Article",
     "Credit",
@@ -17,5 +19,5 @@ __all__ = [
     "LigneVente",
     "Paiement",
     "Utilisateur",
-    "AuditLog"
+    "AuditLog",
 ]

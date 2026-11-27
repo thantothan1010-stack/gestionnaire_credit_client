@@ -1,44 +1,37 @@
 {% extends "base.html" %}
 
-{% block title %}Modifier Utilisateur{% endblock %}
+{% block title %}Modifier utilisateur{% endblock %}
+{% block header %}👤 Utilisateurs{% endblock %}
 
 {% block content %}
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <div class="form-box">
 
     <h2>✏ Modifier un utilisateur</h2>
 
     <form method="POST">
-        <input type="text" name="nom_user" placeholder="Nom d'utilisateur" value="{{ utilisateur.nom_user }}" required>
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="nom_user" value="{{ utilisateur.nom_user }}" autocomplete="off" required>
 
-        <div class="password-box">
-            <input type="password" id="password" name="mot_de_passe" placeholder="Nouveau mot de passe (optionnel)">
-            <i class="fa-solid fa-eye-slash" id="eye" onclick="togglePassword()"></i>
-        </div>
+        <label>Email (facultatif)</label>
+        <input type="email" name="email" value="{{ utilisateur.email or '' }}">
 
-        <input type="text" name="telephone" placeholder="Téléphone" value="{{ utilisateur.telephone }}" required>
-        <input type="text" name="role" placeholder="Rôle" value="{{ utilisateur.role }}" required>
+        <label>Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+        <input type="password" name="mot_de_passe" placeholder="Au moins 6 caractères">
+
+        <label>Rôle</label>
+        {% if utilisateur.est_proprietaire %}
+            <input type="text" value="Propriétaire" disabled>
+        {% else %}
+            <select name="role" required>
+                <option value="Gérant" {% if utilisateur.role == 'Gérant' %}selected{% endif %}>Gérant (accès limité)</option>
+                <option value="Consultant" {% if utilisateur.role == 'Consultant' %}selected{% endif %}>Consultant (lecture seule)</option>
+            </select>
+        {% endif %}
+
         <button type="submit">Modifier</button>
     </form>
 
 </div>
-
-<script>
-function togglePassword() {
-    const passwordInput = document.getElementById("password");
-    const eye = document.getElementById("eye");
-    if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-        eye.classList.remove("fa-eye-slash");
-        eye.classList.add("fa-eye");
-    } else {
-        passwordInput.type = "password";
-        eye.classList.remove("fa-eye");
-        eye.classList.add("fa-eye-slash");
-    }
-}
-</script>
 
 {% endblock %}

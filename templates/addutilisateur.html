@@ -1,44 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Ajouter Utilisateur{% endblock %}
+{% block title %}Ajouter utilisateur{% endblock %}
+{% block header %}👤 Utilisateurs{% endblock %}
 
 {% block content %}
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
 <div class="form-box">
 
-    <h2>👤 Ajouter un utilisateur</h2>
+    <h2>➕ Ajouter un utilisateur</h2>
 
     <form method="POST">
-        <input type="text" name="nom_user" placeholder="Nom d'utilisateur" required>
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="nom_user" placeholder="Ex: awa.vendeuse" autocomplete="off" required>
 
-        <div class="password-box">
-            <input type="password" id="password" name="mot_de_passe" placeholder="Mot de passe" required>
-            <i class="fa-solid fa-eye-slash" id="eye" onclick="togglePassword()"></i>
-        </div>
+        <label>Email (facultatif)</label>
+        <input type="email" name="email" placeholder="exemple@boutique.com">
 
-        <input type="number" name="telephone" placeholder="Téléphone" required>
-        <input type="text" name="role" placeholder="Rôle" required>
+        <label>Mot de passe</label>
+        <input type="password" name="mot_de_passe" placeholder="Au moins 6 caractères" required>
+
+        <label>Rôle</label>
+        <select name="role" required>
+            <option value="Gérant">Gérant (accès limité)</option>
+            <option value="Consultant">Consultant (lecture seule)</option>
+        </select>
+
         <button type="submit">Ajouter</button>
     </form>
 
 </div>
-
-<script>
-function togglePassword() {
-    const passwordInput = document.getElementById("password");
-    const eye = document.getElementById("eye");
-    if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-        eye.classList.remove("fa-eye-slash");
-        eye.classList.add("fa-eye");
-    } else {
-        passwordInput.type = "password";
-        eye.classList.remove("fa-eye");
-        eye.classList.add("fa-eye-slash");
-    }
-}
-</script>
 
 {% endblock %}

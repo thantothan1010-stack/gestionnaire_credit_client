@@ -11,3 +11,5 @@ class Article(db.Model):
     stock = db.Column(db.Integer, nullable=False)
     description = db.Column(db.String(255), nullable=False)
     details = db.relationship("Detail_credit", back_populates="article_rel")
+
+    id_gestionnaire = db.Column(db.Integer, db.ForeignKey('gestionnaire.id'), nullable=True)
